@@ -215,7 +215,7 @@ export const sections = [
                 ['Graph', 'No locks', 'One change touches many parts of the figure, so edits merge.'],
                 ['Data table', 'Lock per cell', 'A cell is reserved while someone types in it.'],
                 ['Poster', 'Lock per text box', 'A box is reserved while focused; other changes merge.'],
-                ['Study plan', 'Lock per field', 'Released after 90 seconds idle.'],
+                ['Study details', 'Lock per field', 'Released after 90 seconds idle.'],
                 ['Report', 'True co-typing', 'Two people in one paragraph, merged by the server.'],
             ],
         },
@@ -223,9 +223,33 @@ export const sections = [
             title: 'Agents built it, with stop signs',
             text: 'I split the report editor’s build into 11 phases, one AI sub-agent each. At checkpoint phases the run stopped if the merge tests failed, and a fresh agent then audited the result against the plan. I covered the risk with property-based tests (tests that try many random inputs), a byte-identical guard between client and server, and randomized undo cases.',
         },
-        shots: {
-            caption: 'Real screens: two demo accounts in two browsers, typing in the same report. Recorded live with demo data.',
-            options: [{ label: 'Two co-authors', src: 'coedit-report.webp', w: 1600, h: 900, alt: 'Two browser windows side by side, labelled Riley Chen’s screen and Jordan Patel’s screen, both editing the same report; each shows the other’s named cursor.' }],
+        clips: {
+            type: 'tabs',
+            title: 'See it in four editors',
+            label: 'Co-editing clips',
+            intro: 'Two demo accounts in two browsers, recorded live: Riley’s screen on the left, Jordan’s on the right. Jordan makes the change; watch what Riley sees.',
+            items: [
+                {
+                    tab: 'Graph', src: 'co-graph.mp4', poster: 'co-graph-poster.webp', w: 1920, h: 624, dark: true,
+                    name: 'Graph editor, two screens side by side',
+                    caption: 'Graph: Jordan clicks Variance band. On Riley’s screen that row gets his JP tag, and when he turns the band on, the shaded bands appear on her graph at once. Graphs take no locks; edits merge.',
+                },
+                {
+                    tab: 'Table', src: 'co-table.mp4', poster: 'co-table-poster.webp', w: 1920, h: 624, dark: true,
+                    name: 'Table editor, two screens side by side',
+                    caption: 'Table: Jordan double-clicks a cell. Riley sees it outlined with his JP tag, so the cell is his while he types. He enters 12 and presses Enter, and her cell changes from 10 to 12.',
+                },
+                {
+                    tab: 'Study details', src: 'co-setup.mp4', poster: 'co-setup-poster.webp', w: 1920, h: 624, dark: true,
+                    name: 'Study details page, two screens side by side',
+                    caption: 'Study details: Jordan clicks the research question. Riley sees a “Jordan P.” chip on the field, a caret flag with his name, and his sentence appearing as he types. Typing is sped up 1.5×.',
+                },
+                {
+                    tab: 'Poster', src: 'co-poster.mp4', poster: 'co-poster-poster.webp', w: 1920, h: 624, dark: true,
+                    name: 'Poster editor, two screens side by side',
+                    caption: 'Poster: Jordan’s named cursor moves across Riley’s poster. He double-clicks the title and she sees “Jordan Patel editing” on it: the box is his until he presses Escape. The hold is sped up 3×.',
+                },
+            ],
         },
         proof: ['In production since July 7, 2026', '108 test files, including randomized merge tests', 'Undo verified across 500 random edit sequences', 'Data stored in the US, purged after 24 h idle'],
     },
@@ -291,20 +315,38 @@ export const sections = [
             { label: 'The decision', text: 'Check before drawing (October 2025). That graph design became the template for the table and poster editors.' },
             { label: 'The result', text: 'The graph editor shipped in October 2025 with “change cards” listing every setting that changed. Since September 2026 it runs on a teammate’s newer agent loop.' },
         ],
-        shots: {
-            caption: 'Real screen: the poster AI proposes a change, shown as original vs. proposed, with Accept and Reject. Demo data.',
-            options: [{ label: 'Review a change', src: 'figures-review.webp', w: 1300, h: 603, alt: 'Poster editor with an AI review card: “Added a bullet point to the Conclusion”, showing the original and proposed text, with Reject and Accept buttons.' }],
+        clips: {
+            type: 'lead',
+            title: 'See it in three editors',
+            items: [
+                {
+                    src: 'ai-poster.mp4', poster: 'ai-poster-poster.webp', w: 1600, h: 900,
+                    name: 'Poster AI editor: add a bullet, review it, reject it',
+                    caption: 'Poster: Riley asks “Add a bullet to the Conclusion: sessions took about 10 minutes a day.” The AI adds it and lists the change as original vs. proposed. Reject puts the text back exactly. Typing and the AI’s wait are sped up.',
+                },
+                {
+                    src: 'ai-table.mp4', poster: 'ai-table-poster.webp', w: 1600, h: 900,
+                    name: 'Table AI editor: round values, apply, undo',
+                    caption: 'Table: “Round all values to one decimal place.” The proposal marks the three changed columns, 2 decimals → 1. Apply changes turns 100.00 into 100.0, and Undo brings the decimals back.',
+                },
+                {
+                    src: 'ai-graph.mp4', poster: 'ai-graph-poster.webp', w: 1600, h: 900,
+                    name: 'Graph AI editor: rename the y-axis, then undo',
+                    caption: 'Graph: “Change the y-axis title to Words read correctly per minute.” The title changes on the graph, the reply shows what it was and what it is now, and Undo restores it.',
+                },
+            ],
+            note: 'All three editors work the same way for the researcher: the AI picks from a menu of the editor’s own typed actions, you see exactly what changed, and you can reject or undo it. The poster and table follow the path in the diagram above. The graph AI now runs on a teammate’s newer agent loop: it can read the figure and re-plan before it finishes, but it still edits only through the graph’s typed actions, checked before drawing.',
         },
         proof: ['Graph AI editor v1: designed and built by me', 'Poster AI editor: every commit mine', 'Table AI editor: I led it', 'AI edits work alongside live co-authors', 'Review cards built for screen-reader users'],
     },
     {
         id: 'billing',
-        title: 'Billing: plans, seats and AI credit',
+        title: 'Billing with Stripe',
         role: 'I led it',
-        summary: 'Stripe, subscriptions, seats and an AI wallet.',
+        summary: 'I integrated Stripe: plans, checkout, seats and AI credit.',
         lede: [
-            'Billing turned SCI from a free tool into a paid product. Stripe handles the payments.',
-            'Every share and every AI request must answer three questions: who may edit, who pays for their seat, and whose AI budget pays.',
+            'I integrated Stripe and built SCI’s billing system, which turned SCI from a free tool into a paid product. A researcher picks a plan, pays in Stripe Checkout, and comes back to an active subscription with editor seats and an AI budget.',
+            'Behind that, every share and every AI request must answer three questions: who may edit, who pays for their seat, and whose AI budget pays.',
         ],
         diagram: {
             title: 'Money in and access out meet only at the purchase records',
@@ -373,10 +415,32 @@ export const sections = [
             text: 'Agents worked from written handoff documents, planned before coding, and had hard stop rules for production. I ran the payment test scripts myself.',
             quote: 'Do NOT make any writes to prod without my explicit go-ahead in chat.',
         },
-        shots: {
-            caption: 'Real screen in Stripe’s test sandbox: the same payment message arrives twice, and the second is logged as a duplicate and ignored. Message IDs are masked; no real money moved.',
-            options: [{ label: 'Duplicate ignored', src: 'billing-duplicate.webp', w: 1600, h: 900, alt: 'Terminal: Stripe events forwarded to the local server, a resent checkout event, and the server log line “duplicate delivery … ignoring”. Event IDs are masked.' }],
-            dark: true,
+        terms: {
+            title: 'In plain words',
+            items: [
+                ['Plan', 'What a person or an organization subscribes to. It sets what they can do, such as how many studies they can run.'],
+                ['Seat', 'Permission for one more person to edit. A plan includes some editor seats, and adding an editor to a study uses one.'],
+                ['AI credit', 'A budget that AI features draw from. Each AI request reserves credit first and settles after, from the right wallet: personal, organization or classroom.'],
+            ],
+        },
+        clips: {
+            type: 'lead',
+            title: 'Watch an upgrade, end to end',
+            items: [
+                {
+                    src: 'billing-stripe.mp4', poster: 'billing-stripe-poster.webp', w: 1600, h: 900,
+                    name: 'Upgrading a demo organization from Free to Pro through Stripe Checkout',
+                    caption: 'A fictional demo organization upgrades from Free to Pro in Stripe’s test sandbox, with Stripe’s published test card, so no real money moves. Prices and amounts are hidden, and waits and card entry are sped up.',
+                    chapters: [
+                        [0, 'Billing page: on Free'],
+                        [4, 'Choose a plan'],
+                        [20, 'Stripe Checkout'],
+                        [39, 'Payment confirmed: now on Pro'],
+                        [46, 'Seats and AI budget'],
+                        [58, 'AI usage'],
+                    ],
+                },
+            ],
         },
         proof: ['86% of billing commits mine', '31 written design decisions', 'Launch rehearsal: 4 of 4 suites passed, zero mismatches', 'Real charge and refund verified in production', 'Nightly mismatch report and daily payment-message alert'],
     },
@@ -387,7 +451,7 @@ export const sections = [
         summary: 'Answers only from the help articles, with sources.',
         lede: [
             'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. Money and account questions go to a person.',
-            'I also built the help center itself, and an agent keeps it up to date every week.',
+            'The articles it reads come from the help center, which I also built: the public site of how-to guides, with categories, search and screenshots. An agent keeps it up to date every week.',
         ],
         diagram: {
             title: 'Every answer is checked against what was actually read',
@@ -453,15 +517,24 @@ export const sections = [
                 ['Answers citing an expected help page', '47 of 49', '49 of 49'],
             ],
         },
-        shots: {
-            label: 'Ask the help chat',
-            caption: 'Real screens with demo data; the team’s address is blurred.',
-            options: [
-                { label: 'A how-to question', src: 'help-cited.webp', w: 1600, h: 900, alt: 'Help chat answering “How do I add phase change lines?” with numbered steps and a source link to the help article “Phases on a graph”.' },
-                { label: 'A refund request', src: 'help-handoff.webp', w: 1600, h: 900, alt: 'Help chat answering “I was charged twice and want a refund”: “This is something only our team can do, so I won’t guess,” with buttons to contact the team.' },
+        clips: {
+            type: 'tabs',
+            title: 'Ask the chat, then see where answers come from',
+            label: 'Help clips',
+            items: [
+                {
+                    tab: 'Help chat', src: 'help-chat.mp4', poster: 'help-chat-poster.webp', w: 1600, h: 900,
+                    name: 'Help chat inside the graph editor: a how-to question, then a refund request',
+                    caption: 'Help chat: inside the graph editor, a demo user asks “How do I add phase change lines?” The answer comes in three steps and cites its source, the article “Phases on a graph”. Then “I was charged twice and want a refund” gets no AI guess: a card hands it to the team. Live AI answers; the waits are sped up and the team’s address is blurred.',
+                },
+                {
+                    tab: 'Help center', src: 'help-center.mp4', poster: 'help-center-poster.webp', w: 1280, h: 720,
+                    name: 'Tour of the public help center',
+                    caption: 'Help center: the public help center I built, which the chat reads from. The home page and its categories, search with live suggestions for “phase change”, the article “Phases on a graph”, and the “Real-time co-editing” article with a table of what each editor shows. Scrolling is sped up.',
+                },
             ],
         },
-        proof: ['All of the support chat, its prompts and its eval set: mine', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
+        proof: ['All of the support chat, its prompts and its eval set: mine', 'The help center it reads from: built by me', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
     },
     {
         id: 'agents',

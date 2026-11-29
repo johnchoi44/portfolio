@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ArchFlow from './ArchFlow.jsx'
 import RecordChart from './RecordChart.jsx'
@@ -131,6 +131,172 @@ function ShotSwitcher({ shots }) {
             </div>
             <figcaption className={styles.shotCaption}><span className={styles.real}>Real screen</span>{shots.caption}</figcaption>
         </figure>
+    )
+}
+
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+
+// A silent screen recording. It plays muted when at least half of it is on screen and pauses when it leaves,
+// unless the visitor prefers reduced motion: then nothing moves until they press play. Native controls stay
+// available for pausing and seeking.
+function Clip({ clip, loop = true, onEnded, onProgress }) {
+    const ref = useRef(null)
+    const captionId = useId()
+    const [still] = useState(reducedMotion)
+    const [started, setStarted] = useState(false)
+    const [blocked, setBlocked] = useState(false)
+    const [now, setNow] = useState(0)
+    const userPaused = useRef(false)
+    const autoPausing = useRef(false)
+
+    useEffect(() => {
+        const v = ref.current
+        if (!v) return undefined
+        v.muted = true
+        if (still || typeof IntersectionObserver === 'undefined') return undefined
+        const io = new IntersectionObserver(([e]) => {
+            if (e.intersectionRatio >= 0.5) {
+                if (v.paused && !userPaused.current) v.play()?.catch(() => setBlocked(true))
+            } else if (!v.paused) {
+                autoPausing.current = true
+                v.pause()
+            }
+        }, { threshold: [0, 0.5] })
+        io.observe(v)
+        return () => io.disconnect()
+    }, [still])
+
+    const play = (at) => {
+        const v = ref.current
+        if (!v) return
+        if (typeof at === 'number') v.currentTime = at
+        userPaused.current = false
+        v.play()?.catch(() => {})
+    }
+    const onPause = () => {
+        if (autoPausing.current) autoPausing.current = false
+        else if (!ref.current?.ended) userPaused.current = true
+    }
+    const onTime = () => {
+        const v = ref.current
+        if (!v) return
+        setNow(v.currentTime)
+        if (v.duration) onProgress?.(v.currentTime / v.duration)
+    }
+    const chapters = clip.chapters
+    const current = chapters ? chapters.reduce((k, [t], j) => (now >= t ? j : k), 0) : -1
+
+    return (
+        <figure className={styles.clip}>
+            <div className={`${styles.frame} ${styles.clipFrame} ${clip.dark ? styles.frameDark : ''}`} style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
+                {/* Before the video in the DOM so Tab reaches Play first; it is positioned over the frame. */}
+                {!started && (still || blocked) && (
+                    <button type="button" className={styles.clipPlay} onClick={() => play()}>
+                        <span className={styles.clipPlayIcon} aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+                        </span>
+                        Play<span className={styles.srOnly}>: {clip.name}</span>
+                    </button>
+                )}
+                <video ref={ref} controls muted playsInline preload="none" loop={loop} poster={media(clip.poster)}
+                    width={clip.w} height={clip.h} aria-label={`${clip.name}. Silent screen recording.`} aria-describedby={captionId}
+                    onPlay={() => { userPaused.current = false; setStarted(true) }} onPause={onPause}
+                    onEnded={onEnded} onTimeUpdate={onTime}>
+                    <source src={media(clip.src)} type="video/mp4" />
+                </video>
+            </div>
+            <figcaption id={captionId} className={styles.shotCaption}><span className={styles.real}>Real screen</span>{clip.caption}</figcaption>
+            {chapters && (
+                <ol className={styles.chapters} aria-label="Jump to a moment in this clip">
+                    {chapters.map(([t, label], j) => (
+                        <li key={t}>
+                            <button type="button" aria-current={j === current && started ? 'true' : undefined} onClick={() => play(t)}>
+                                <span className={styles.chapterTime}>{clock(t)}</span>{label}
+                            </button>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </figure>
+    )
+}
+
+// Tabs (WAI-ARIA tabs pattern) over a set of clips. While clips play by themselves, each one hands over to the
+// next when it ends; once the visitor picks a tab, that clip loops instead.
+function ClipTabs({ set, id }) {
+    const n = set.items.length
+    const [i, setI] = useState(0)
+    const [progress, setProgress] = useState(0)
+    const [chosen, setChosen] = useState(false)
+    const [still] = useState(reducedMotion)
+    const tabs = useRef([])
+    const select = (k, focus) => {
+        setChosen(true)
+        setI(k)
+        setProgress(0)
+        if (focus) tabs.current[k]?.focus()
+    }
+    const onKeyDown = (e, k) => {
+        const to = { ArrowRight: (k + 1) % n, ArrowLeft: (k - 1 + n) % n, Home: 0, End: n - 1 }[e.key]
+        if (to === undefined) return
+        e.preventDefault()
+        select(to, true)
+    }
+    const handOver = !chosen && !still
+    const next = () => {
+        if (!handOver) return
+        setI((k) => (k + 1) % n)
+        setProgress(0)
+    }
+    const clip = set.items[i]
+    return (
+        <div className={styles.clipTabsBlock}>
+            <div role="tablist" aria-label={set.label} className={styles.clipTabs}>
+                {set.items.map((c, k) => (
+                    <button key={c.src} ref={(el) => { tabs.current[k] = el }} type="button" role="tab"
+                        id={`${id}-tab-${k}`} aria-selected={k === i} aria-controls={`${id}-panel`} tabIndex={k === i ? 0 : -1}
+                        className={styles.clipTab} onClick={() => select(k)} onKeyDown={(e) => onKeyDown(e, k)}>
+                        {c.tab}
+                        <span className={styles.tabBar} aria-hidden="true">
+                            <span style={{ transform: `scaleX(${k === i ? progress : 0})` }} />
+                        </span>
+                    </button>
+                ))}
+            </div>
+            <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${i}`}>
+                <Clip key={clip.src} clip={clip} loop={!handOver} onEnded={next} onProgress={setProgress} />
+            </div>
+        </div>
+    )
+}
+
+function Clips({ set, id }) {
+    const [main, ...rest] = set.items
+    return (
+        <div className={styles.clipBlock}>
+            <h3 className={styles.subhead}>{set.title}</h3>
+            {set.intro && <p className={styles.subLede}>{set.intro}</p>}
+            {set.type === 'tabs' ? <ClipTabs set={set} id={`${id}-clips`} /> : (
+                <>
+                    <Clip clip={main} />
+                    {rest.length > 0 && <div className={styles.clipPair}>{rest.map((c) => <Clip key={c.src} clip={c} />)}</div>}
+                </>
+            )}
+            {set.note && <p className={styles.clipNote}>{set.note}</p>}
+        </div>
+    )
+}
+
+function Terms({ terms }) {
+    return (
+        <div className={styles.terms}>
+            <h4>{terms.title}</h4>
+            <dl>
+                {terms.items.map(([t, d]) => (
+                    <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
+                ))}
+            </dl>
+        </div>
     )
 }
 
@@ -279,10 +445,14 @@ function Part({ s, index }) {
                 </div>
             )}
 
+            {/* Clips that show the rules table in action sit right under it. */}
+            {s.clips && s.rules && <Clips set={s.clips} id={s.id} />}
+
             <Journey beats={s.journey} id={s.id} />
 
-            {(s.story || s.results) && (
+            {(s.story || s.results || s.terms) && (
                 <div className={styles.notesRow}>
+                    {s.terms && <Terms terms={s.terms} />}
                     {s.results && (
                         <div className={styles.tableBlock}>
                             <table className={styles.dataTable}>
@@ -297,6 +467,7 @@ function Part({ s, index }) {
             )}
 
             {s.shots && <ShotSwitcher shots={s.shots} />}
+            {s.clips && !s.rules && <Clips set={s.clips} id={s.id} />}
             {isAgents && <AgentsScreens />}
             {isAgents && <Quotes />}
 
@@ -376,7 +547,7 @@ export default function SciPage() {
                     </div>
                     <p className={styles.sources}>
                         Numbers come from SCI’s git history and design documents, as of November 25, 2026. Commit counts are mine.
-                        Recordings and screenshots come from local runs with demo accounts and fictional data; some details are masked or blurred.
+                        Recordings and screenshots come from local runs with demo accounts and fictional data; some details are masked or blurred, and clips are silent and sped up where noted.
                         Diagrams are drawn for this page; they are not recordings.
                     </p>
                 </section>

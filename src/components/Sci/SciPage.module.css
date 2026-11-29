@@ -175,6 +175,34 @@
 .real { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 5px; background: var(--sci-badge); color: var(--sci-ink); font-size: 12.5px; }
 .agentScreens { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 28px; }
 
+/* Clips: silent screen recordings */
+.clipBlock { margin-top: clamp(40px, 6vw, 64px); }
+.clipBlock .subLede { margin-top: -8px; max-width: 70ch; }
+.clip { margin: 0; }
+.clipFrame { position: relative; }
+.clipFrame video { height: 100%; object-fit: contain; }
+.clipPair { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 28px; align-items: start; }
+.clipNote { margin-top: 28px; max-width: 72ch; color: var(--sci-body); font-size: 16px; padding-top: 18px; border-top: 1px solid var(--sci-line); }
+.clipPlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 20px 6px 6px; border-radius: 999px; border: 0; background: rgba(11, 18, 32, .88); color: #fff; font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.clipPlay:hover { background: rgba(11, 18, 32, .97); }
+.clipPlayIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sci-accent); color: var(--sci-on-accent); padding-left: 2px; }
+.clipTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.clipTab { position: relative; min-height: 44px; padding: 0 18px 2px; border-radius: 999px; border: 1px solid var(--sci-line); background: transparent; color: var(--sci-body); font-size: 15px; cursor: pointer; overflow: hidden; transition: border-color 160ms, background-color 160ms, color 160ms; }
+.clipTab:hover { border-color: var(--sci-muted); color: var(--sci-ink); }
+.clipTab[aria-selected="true"] { background: var(--sci-node-on); border-color: var(--sci-accent); color: var(--sci-ink); font-weight: 600; }
+.tabBar { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; overflow: hidden; }
+.tabBar > span { display: block; height: 100%; background: var(--sci-accent-text); transform-origin: left center; transform: scaleX(0); transition: transform 280ms linear; }
+.chapters { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chapters button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sci-line); background: transparent; color: var(--sci-ink); font-size: 14px; cursor: pointer; transition: border-color 160ms, background-color 160ms; }
+.chapters button:hover { border-color: var(--sci-muted); }
+.chapters button[aria-current="true"] { border-color: var(--sci-accent); background: var(--sci-node-on); }
+.chapterTime { font-variant-numeric: tabular-nums; color: var(--sci-accent-text); font-weight: 600; }
+.terms { background: var(--sci-panel); border: 1px solid var(--sci-line); border-radius: 16px; padding: 22px 24px; }
+.terms h4 { font-size: 18px; font-weight: 500; margin: 0 0 10px; }
+.terms dl { margin: 0; display: grid; gap: 12px; }
+.terms dt { font-family: "Outfit", sans-serif; font-weight: 600; color: var(--sci-accent-text); font-size: 15.5px; }
+.terms dd { margin: 2px 0 0; color: var(--sci-body); font-size: 15.5px; line-height: 1.55; }
+
 /* Proof chips */
 .proof { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .proof li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sci-ink); padding: 6px 12px; border-radius: 999px; background: var(--sci-panel); border: 1px solid var(--sci-line); }
@@ -226,13 +254,17 @@
     .playButton { padding: 8px 18px 8px 8px; gap: 10px; }
     .playSub { display: none; }
     .story { padding: 18px; }
+    .clipTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .clipTab { padding: 0 12px 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .page *, .page *::before, .page *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
-    .playIcon, .diveButton, .primary, .switchButton[aria-pressed="true"] { forced-color-adjust: none; background: ButtonText; color: ButtonFace !important; border-color: ButtonText; }
+    .playIcon, .clipPlayIcon, .diveButton, .primary, .switchButton[aria-pressed="true"] { forced-color-adjust: none; background: ButtonText; color: ButtonFace !important; border-color: ButtonText; }
     .switchButton[aria-pressed="true"] { background: Highlight; color: HighlightText !important; }
+    .clipTab[aria-selected="true"], .chapters button[aria-current="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+    .tabBar > span { background: CanvasText; }
     .journey li::before { border-color: CanvasText; }
     .plateTop, .plateSide, .plateSide2 { stroke: CanvasText; }
 }
