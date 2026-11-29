@@ -16,6 +16,7 @@ const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 const BlogsAdminApp = lazy(() => import('./blogs-admin/BlogsAdminApp.jsx'))
 const BlogList = lazy(() => import('./components/Blogs/BlogList.jsx'))
 const BlogPost = lazy(() => import('./components/Blogs/BlogPost.jsx'))
+const SciPage = lazy(() => import('./components/Sci/SciPage.jsx'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -39,6 +40,11 @@ createRoot(document.getElementById('root')).render(
         <Route path="/blogs/:slug" element={
           <Suspense fallback={<div style={{ color: '#fff', padding: '2rem' }}>Loading...</div>}>
             <BlogPost />
+          </Suspense>
+        } />
+        <Route path="/sci" element={
+          <Suspense fallback={<div style={{ color: '#fff', padding: '2rem' }}>Loading...</div>}>
+            <SciPage />
           </Suspense>
         } />
         <Route path="/*" element={<App />} />

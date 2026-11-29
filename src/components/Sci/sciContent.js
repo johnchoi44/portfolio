@@ -1,0 +1,561 @@
+// Content for the SCI engineering page (/#/sci).
+// Public page: no internal identifiers, colleague names, costs, pricing or security specifics.
+// Facts come only from John's reviewed portfolio material.
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+export const media = (name) => `${base}sci/${name}`
+
+// Swimlanes used by most diagrams: frontend, backend, data and outside services.
+const APP_LANES = [
+    { id: 'b', label: 'Browser' },
+    { id: 's', label: 'Our servers' },
+    { id: 'd', label: 'Data & services' },
+]
+
+export const sections = [
+    {
+        id: 'poster',
+        title: 'Poster studio',
+        role: 'I led it',
+        summary: 'The AI drafts a conference poster from the study.',
+        lede: [
+            'Researchers used to rebuild a conference poster by hand in PowerPoint or Canva, and again each time the data changed.',
+            'In SCI, the AI drafts the poster from the study. Then the researcher edits it like a design tool: drag, resize, restyle, export.',
+        ],
+        diagram: {
+            title: 'What happens when you recolor a poster',
+            summary: 'An edit in the browser becomes a small operation that knows its own undo. It waits in a browser outbox, goes to the sync server, and is folded into snapshots in the database. AI edits arrive as operations on the same path.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'edit', lane: 'b', row: 0, title: 'You edit', lines: ['drag · type · recolor'] },
+                { id: 'ai', lane: 's', row: 0, title: 'AI editor', lines: ['sends operations'] },
+                { id: 'op', lane: 'b', row: 1, title: 'Operation', lines: ['do + its undo'] },
+                { id: 'outbox', lane: 'b', row: 2, title: 'Browser outbox', lines: ['IndexedDB'] },
+                { id: 'sync', lane: 's', row: 2, title: 'Sync server', lines: ['one per poster'] },
+                { id: 'snap', lane: 'd', row: 3, title: 'Snapshots', lines: ['MongoDB'] },
+            ],
+            edges: [
+                { from: 'edit', to: 'op', label: 'becomes', step: 2, side: 'left', dx: -14 },
+                { from: 'op', to: 'outbox', label: 'queued', step: 3 },
+                { from: 'outbox', to: 'sync', label: 'sends', step: 4 },
+                { from: 'sync', to: 'snap', label: 'folds in', step: 5 },
+                { from: 'ai', to: 'op', label: 'AI ops', step: 6, dx: 18 },
+            ],
+            steps: [
+                { n: 1, nodes: ['edit'], title: 'You make an edit', body: 'Drag a box, type, or recolor the whole poster in one click.' },
+                {
+                    n: 2, nodes: ['op'], title: 'The edit becomes an operation',
+                    body: 'Each edit is saved as a small operation that also knows its inverse: how to undo itself. A recolor becomes “do: scheme → Violet” and “undo: scheme → Forest”.',
+                    why: 'A poster is one big document that people edit for hours. Saving the whole thing on every drag is slow, and a crash loses work. So I save changes, not the poster.',
+                },
+                { n: 3, nodes: ['outbox'], title: 'Saved in the browser first', body: 'The operation waits in an outbox inside the browser’s own database (IndexedDB). It survives a reload, a crash, or going offline.' },
+                {
+                    n: 4, nodes: ['sync'], title: 'Sent to the sync server',
+                    body: 'The outbox sends operations to the server that keeps each poster in order. Live co-editing (part 3) uses this same path.',
+                    why: 'Because edits were already small operations, live co-editing, AI edits and an exact Reject could all reuse them later.',
+                },
+                { n: 5, nodes: ['snap'], title: 'Folded into snapshots', body: 'The database keeps a compact copy of the poster, not every step forever.' },
+                {
+                    n: 6, nodes: ['ai', 'op'], title: 'AI edits use the same path',
+                    body: 'When you ask the AI for a change, it arrives as operations too. Reject runs the inverses, so the poster goes back exactly, even while a co-author is editing.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Posters are big documents, edited for hours. Researchers rebuilt them by hand each time the data changed.' },
+            { label: 'The obvious way', text: 'Save the whole poster after every change. That is slow, and a browser crash loses work.' },
+            { label: 'What changed', text: 'I saved changes instead: small operations that know their inverse, queued in the browser and folded into snapshots.' },
+            { label: 'The decision', text: 'Nothing is destroyed. Even a crop is stored as fractions of the original figure, not pixels, so it can always be undone. I wrote this up as the project’s first architecture decision record (a short document that records a design choice and why).' },
+            { label: 'The result', text: 'Groups, layers, lock and exact inches work like a design tool. Graphs and tables stay linked to the study, not pasted in as images.' },
+        ],
+        shots: {
+            label: 'Color scheme',
+            caption: 'Real screens of the same poster. One click recolors every section; the layout and text stay put. Demo data.',
+            options: [
+                { label: 'Forest & sage', src: 'poster-forest.webp', w: 1300, h: 602, alt: 'The AI-drafted poster in the Forest and sage scheme: green title and mint background.' },
+                { label: 'Violet accent', src: 'poster-violet.webp', w: 1300, h: 603, alt: 'The same poster recolored with a violet title band.' },
+                { label: 'Clinical slate', src: 'poster-slate.webp', w: 1300, h: 603, alt: 'The same poster recolored with a dark navy title band.' },
+            ],
+        },
+        proof: ['83% of the poster editor’s commits are mine', '89% of its save-and-sync engine’s commits', 'Poster AI editor: all mine', 'Written decision record: non-destructive crop'],
+    },
+    {
+        id: 'plan',
+        title: 'Plan the study',
+        role: 'I led it',
+        summary: 'A Word or PDF proposal becomes a checked study protocol.',
+        lede: [
+            'Researchers usually write their study plan first, as a Word or PDF proposal. They upload it, and SCI fills in the key fields of the study protocol (the formal plan of the study).',
+            'Every section the proposal does not cover is flagged as empty. The researcher reviews and edits everything before saving.',
+        ],
+        diagram: {
+            title: 'From a Word file to a checked study plan',
+            summary: 'The browser uploads a file. Our Python service turns it into plain text. A language model fills a fixed, typed form. Code repairs or drops values that do not fit and flags empty sections. The researcher reviews the result before it is saved to the database.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'up', lane: 'b', row: 0, title: 'Upload', lines: ['Word · PDF · Excel'] },
+                { id: 'parse', lane: 's', row: 1, title: 'Document service', lines: ['Python · MarkItDown'] },
+                { id: 'extract', lane: 's', row: 2, title: 'Typed extraction', lines: ['BAML form'] },
+                { id: 'llm', lane: 'd', row: 2, title: 'Language model', lines: ['answers in a form'] },
+                { id: 'check', lane: 's', row: 3, title: 'Code checks', lines: ['repair or drop'] },
+                { id: 'gaps', lane: 's', row: 4, title: 'Gap flags', lines: ['empty · in progress'] },
+                { id: 'review', lane: 'b', row: 5, title: 'You review', lines: ['edit, then save'] },
+                { id: 'db', lane: 'd', row: 5, title: 'Study protocol', lines: ['database'] },
+            ],
+            edges: [
+                { from: 'up', to: 'parse', label: 'file', step: 1 },
+                { from: 'parse', to: 'extract', label: 'plain text', step: 2 },
+                { from: 'extract', to: 'llm', label: 'fill form', step: 3, both: true },
+                { from: 'extract', to: 'check', label: 'typed answer', step: 4, side: 'left' },
+                { from: 'check', to: 'gaps', label: '', step: 5 },
+                { from: 'gaps', to: 'review', label: 'pre-filled form', step: 6 },
+                { from: 'review', to: 'db', label: 'save', step: 6 },
+            ],
+            steps: [
+                { n: 1, nodes: ['up'], title: 'Upload the proposal', body: 'Word, PDF, PowerPoint or Excel, up to 50 MB. Each upload is a metered AI action: it uses AI credit.' },
+                {
+                    n: 2, nodes: ['parse'], title: 'Turn it into plain text',
+                    body: 'A Python service reads the file and turns it into plain text, on our own servers.',
+                    why: 'The first version sent files to an outside cloud service to be read. I moved parsing onto our own servers, so unpublished research plans no longer go to an outside parsing company.',
+                },
+                {
+                    n: 3, nodes: ['extract', 'llm'], title: 'The AI fills a fixed form',
+                    body: 'BAML (a tool for typed AI calls) gives the model a fixed form. It can only answer inside that structure, not with free text. It fills the fields a researcher would otherwise retype: the question, design, participants, what is measured, the intervention and the setting.',
+                },
+                {
+                    n: 4, nodes: ['check'], title: 'Code checks every value',
+                    body: 'About 20 fields accept only fixed values, such as the design type. The AI sometimes invents new ones. Code maps near-misses to the right value, renumbers IDs, fixes cross-references, and drops anything invalid with a warning.',
+                    why: 'One bad value should never break the whole upload.',
+                },
+                { n: 5, nodes: ['gaps'], title: 'Flag the gaps', body: 'Each section is marked complete, in progress or empty. (The section-completeness rules are a teammate’s.)' },
+                {
+                    n: 6, nodes: ['review', 'db'], title: 'You review, then save',
+                    body: 'The researcher sees the filled form, edits it, and saves.',
+                    why: 'The AI never writes to the study directly. It fills a typed form, code decides what fits, and a person decides what is saved.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'A single-case study plan has about 15 sections. Researchers had already written most of it in their proposal, and retyping it is slow.' },
+            { label: 'What I tried first', text: 'Files went to an outside cloud service to be read. To choose a parser I tested several: LiteParse crashed at runtime, and I researched LangExtract.' },
+            { label: 'What changed', text: 'I moved parsing in-house. MarkItDown became the default. docling reads tables better, but it needs about 2 GB of model files, more than our hosting allows, so it sits behind a switch.' },
+            { label: 'The decision', text: 'The AI fills a form; code decides what gets saved. Extraction covers only the key fields, and everything else is flagged for the researcher.' },
+            { label: 'The result', text: 'Live in the product as “Pre-fill from a proposal”, with tests for value repair, access and clean-up.' },
+        ],
+        story: {
+            title: 'A bug only someone who knew the research would catch',
+            text: 'In a reversal study the phases are named A, B, A, B. The AI’s answer was looked up by name, so the second “A” silently overwrote the first, and the rule “switch phases when the data is stable” pointed at the wrong phase. A two-pass rename to A1, B1, A2, B2 fixed it.',
+        },
+        shots: {
+            caption: 'Real screen: a new study pre-filled from a fictional sample proposal. The tracker shows which sections are still empty. Demo data.',
+            options: [{ label: 'Pre-filled study', src: 'plan-filled.webp', w: 1600, h: 900, alt: 'Study setup page: the research question and the design (multiple baseline across three participants) are filled in from the proposal; other sections are still empty.' }],
+        },
+        proof: ['Sole author of the document service and file storage', 'Tests for value repair, access and clean-up', 'Uploaded files locked to their owner by database rules, with a test', 'Live as “Pre-fill from a proposal”'],
+    },
+    {
+        id: 'coedit',
+        title: 'Live co-editing',
+        role: 'I led it',
+        summary: 'Co-authors edit the same document at once.',
+        lede: [
+            'Before, if two co-authors had the same document open, whoever saved second silently erased the other’s work.',
+            'Now they edit the same report, poster, table, graph or study plan at once, and see each other’s changes live. I designed the architecture and built poster, table and report co-editing. The graph sync engine and the report’s offline edit log are a teammate’s.',
+        ],
+        diagram: {
+            title: 'Every edit passes through one referee per document',
+            summary: 'Your browser shows your edit at once and sends it over a WebSocket to one referee for the document, a Cloudflare Durable Object. The referee checks access, merges and numbers the edit, stores it and sends it to everyone else. Every few seconds it saves batches to MongoDB through the app server. PDF export and AI first ask for a final save, then read from the database.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'you', lane: 'b', row: 0, title: 'You type', lines: ['shows at once'] },
+                { id: 'ref', lane: 's', row: 1, title: 'Referee', lines: ['Durable Object'] },
+                { id: 'export', lane: 'd', row: 1, title: 'PDF export · AI', lines: ['need the latest'] },
+                { id: 'others', lane: 'b', row: 2, title: 'Co-authors', lines: ['get the edit'] },
+                { id: 'app', lane: 's', row: 3, title: 'App server', lines: ['Vercel'] },
+                { id: 'db', lane: 'd', row: 3, title: 'Main database', lines: ['MongoDB'] },
+            ],
+            edges: [
+                { from: 'you', to: 'ref', label: 'WebSocket', step: 2 },
+                { from: 'ref', to: 'others', label: 'broadcast', step: 4 },
+                { from: 'ref', to: 'app', label: 'every few seconds', step: 5 },
+                { from: 'app', to: 'db', label: 'save batch', step: 5 },
+                { from: 'export', to: 'ref', label: '1 · save now', step: 6 },
+                { from: 'export', to: 'db', label: '2 · read', step: 6 },
+            ],
+            steps: [
+                { n: 1, nodes: ['you'], title: 'You type', body: 'Your screen updates at once. The edit is also queued in a browser outbox, so it survives going offline.' },
+                {
+                    n: 2, nodes: ['ref'], title: 'One referee per document',
+                    body: 'Each open document gets its own small server: a Cloudflare Durable Object (a tiny server that owns one piece of state). Edits reach it over a WebSocket, an always-open connection. It checks that you are allowed, with a signed ticket.',
+                    why: 'My first version used a ready-made broadcast service. Nothing decided the order of simultaneous edits, so screens drifted apart. Two days later I threw it away. It never shipped.',
+                },
+                {
+                    n: 3, nodes: ['ref'], title: 'Merge and number the edit',
+                    body: 'In a report, two people can type in the same paragraph. The referee merges their edits with operational transform (OT: it shifts one edit’s position to account for the other), then gives the edit a sequence number.',
+                    why: 'A report is one long field, so a lock would lock the whole report. Yjs (another sync library) would have meant replacing the editor. OT fit the referee that was already in place.',
+                },
+                {
+                    n: 4, nodes: ['ref', 'others'], title: 'Store it, then send it to everyone',
+                    body: 'Once the referee stores the edit, it counts as saved. Then the referee sends it to every other co-author.',
+                    why: 'I wrote this promise down, and rejected two others in writing: “save to the database on every keystroke” (slow) and “keep edits only in memory” (data loss).',
+                },
+                { n: 5, nodes: ['app', 'db'], title: 'Save in the background', body: 'Every few seconds, the referee saves a batch of edits to the main database through the app server. The database is a copy a few seconds behind.' },
+                { n: 6, nodes: ['export', 'ref', 'db'], title: 'Exports see the latest', body: 'PDF export and AI features first ask the referee for a final save, then read from the database.' },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Whoever saved second erased the other person’s work, with no warning.' },
+            { label: 'What I tried first', text: 'A ready-made broadcast service. It relayed edits but nothing ordered them, so each screen ended up different.' },
+            { label: 'What changed', text: 'One referee per document puts every edit in a single order, so every screen ends with the same document.' },
+            { label: 'The decision', text: 'Different editors get different rules, chosen by how each one is used (see the table below).' },
+            { label: 'The result', text: 'In production since July 7, 2026. Rejected edits now roll back visibly, and any protocol change forces the app and the referee to redeploy together.' },
+        ],
+        rules: {
+            caption: 'Rules per editor',
+            rows: [
+                ['Graph', 'No locks', 'One change touches many parts of the figure, so edits merge.'],
+                ['Data table', 'Lock per cell', 'A cell is reserved while someone types in it.'],
+                ['Poster', 'Lock per text box', 'A box is reserved while focused; other changes merge.'],
+                ['Study plan', 'Lock per field', 'Released after 90 seconds idle.'],
+                ['Report', 'True co-typing', 'Two people in one paragraph, merged by the server.'],
+            ],
+        },
+        story: {
+            title: 'Agents built it, with stop signs',
+            text: 'I split the report editor’s build into 11 phases, one AI sub-agent each. At checkpoint phases the run stopped if the merge tests failed, and a fresh agent then audited the result against the plan. I covered the risk with property-based tests (tests that try many random inputs), a byte-identical guard between client and server, and randomized undo cases.',
+        },
+        shots: {
+            caption: 'Real screens: two demo accounts in two browsers, typing in the same report. Recorded live with demo data.',
+            options: [{ label: 'Two co-authors', src: 'coedit-report.webp', w: 1600, h: 900, alt: 'Two browser windows side by side, labelled Riley Chen’s screen and Jordan Patel’s screen, both editing the same report; each shows the other’s named cursor.' }],
+        },
+        proof: ['In production since July 7, 2026', '108 test files, including randomized merge tests', 'Undo verified across 500 random edit sequences', 'Data stored in the US, purged after 24 h idle'],
+    },
+    {
+        id: 'figures',
+        title: 'Ask AI to edit figures',
+        role: 'Graph and poster AI: mine · Table AI: I led it',
+        summary: 'Type the change you want; keep it or undo it.',
+        lede: [
+            'Research graphs, tables and posters have hundreds of settings. Researchers type the change they want, see the before and after, and keep it or undo it.',
+            'Graphs, tables and posters share one design: the AI picks from a menu of the app’s own actions, and code applies them.',
+        ],
+        diagram: {
+            title: 'The AI may press the app’s buttons, never draw on the page',
+            summary: 'A request from the browser goes to a classifier on our servers, which fetches only the study facts it needs. The language model picks an action from a fixed menu and fills in that action’s typed settings. Code validates the change before drawing and applies it as operations. The browser shows before and after with Accept and Reject.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'ask', lane: 'b', row: 0, title: 'You ask', lines: ['“add a bullet…”'] },
+                { id: 'cls', lane: 's', row: 1, title: 'Classifier', lines: ['question or edit?'] },
+                { id: 'facts', lane: 'd', row: 1, title: 'Study data', lines: ['only facts needed'] },
+                { id: 'menu', lane: 's', row: 2, title: 'Action menu', lines: ['typed registry'] },
+                { id: 'llm', lane: 'd', row: 2, title: 'Language model', lines: ['picks + fills form'] },
+                { id: 'check', lane: 's', row: 3, title: 'Validate', lines: ['before drawing'] },
+                { id: 'show', lane: 'b', row: 4, title: 'Before / after', lines: ['Accept · Reject'] },
+                { id: 'ops', lane: 's', row: 4, title: 'Apply', lines: ['as operations'] },
+            ],
+            edges: [
+                { from: 'ask', to: 'cls', label: 'request', step: 1 },
+                { from: 'facts', to: 'cls', label: 'context', step: 1 },
+                { from: 'cls', to: 'menu', label: 'an edit', step: 2 },
+                { from: 'menu', to: 'llm', label: 'choose + fill', step: 3, both: true },
+                { from: 'menu', to: 'check', label: 'typed settings', step: 4, side: 'left' },
+                { from: 'check', to: 'ops', label: 'safe', step: 5 },
+                { from: 'ops', to: 'show', label: 'preview', step: 5 },
+            ],
+            steps: [
+                {
+                    n: 1, nodes: ['ask', 'cls', 'facts'], title: 'Understand the request',
+                    body: 'A small first step sorts the request: a question, an edit, or off-topic. It fetches only the study facts it needs.',
+                    why: 'Asked for something it can’t do, an AI tends to do something nearby and report success. A list of each editor’s limits lets it decline plainly. I cut an agent’s proposal to add an extra AI step for this.',
+                },
+                {
+                    n: 2, nodes: ['menu'], title: 'Pick from a menu of actions',
+                    body: '21 poster actions, 31 table actions and 40+ graph actions, kept in a typed tool registry: the fixed list of actions the AI may use.',
+                    why: 'If an AI writes code or rewrites a figure freely, it can break it in ways nobody notices. With a menu, every change is bounded, reviewable and always drawable.',
+                },
+                {
+                    n: 3, nodes: ['menu', 'llm'], title: 'Fill in that action’s form',
+                    body: 'The AI sees only the settings that one action needs, described by a JSON schema (a typed description of the allowed values).',
+                    why: 'Sending the whole figure every time is slow and costly. The question-or-edit step alone saves about 485 tokens per request.',
+                },
+                { n: 4, nodes: ['check'], title: 'Check before drawing', body: 'Anything that would break the figure is blocked. The AI explains why, and what to try instead.' },
+                {
+                    n: 5, nodes: ['ops', 'show'], title: 'You see before and after',
+                    body: 'On posters, the change travels as operations through live co-editing. So Reject is an exact undo, even while a co-author is editing.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Hundreds of settings per figure. Researchers should not have to hunt through menus to change one.' },
+            { label: 'Where I started', text: 'Graphs were the hardest figure, so I designed their AI editor first, in September 2025: choose actions, don’t write code, with a test page for each action.' },
+            { label: 'What changed', text: 'I logged every request (request, context, model, cost) and built a benchmark that scores answers field by field to compare models. Then 42 more graph actions, each with its own test data.' },
+            { label: 'The decision', text: 'Check before drawing (October 2025). That graph design became the template for the table and poster editors.' },
+            { label: 'The result', text: 'The graph editor shipped in October 2025 with “change cards” listing every setting that changed. Since September 2026 it runs on a teammate’s newer agent loop.' },
+        ],
+        shots: {
+            caption: 'Real screen: the poster AI proposes a change, shown as original vs. proposed, with Accept and Reject. Demo data.',
+            options: [{ label: 'Review a change', src: 'figures-review.webp', w: 1300, h: 603, alt: 'Poster editor with an AI review card: “Added a bullet point to the Conclusion”, showing the original and proposed text, with Reject and Accept buttons.' }],
+        },
+        proof: ['Graph AI editor v1: designed and built by me', 'Poster AI editor: every commit mine', 'Table AI editor: I led it', 'AI edits work alongside live co-authors', 'Review cards built for screen-reader users'],
+    },
+    {
+        id: 'billing',
+        title: 'Billing: plans, seats and AI credit',
+        role: 'I led it',
+        summary: 'Stripe, subscriptions, seats and an AI wallet.',
+        lede: [
+            'Billing turned SCI from a free tool into a paid product. Stripe handles the payments.',
+            'Every share and every AI request must answer three questions: who may edit, who pays for their seat, and whose AI budget pays.',
+        ],
+        diagram: {
+            title: 'Money in and access out meet only at the purchase records',
+            summary: 'Money in: a payment happens at Stripe Checkout, Stripe sends a webhook to our server, the message ID is logged so a repeat is ignored, and the purchase is written once to the purchase records. Access out: when someone clicks edit, share or AI, rules in the database decide using the purchase records, and the AI wallet reserves credit and settles after. Access checks never wait on Stripe.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'buy', lane: 'b', row: 0, title: 'Checkout', lines: ['plan · seats · credit'] },
+                { id: 'stripe', lane: 'd', row: 0, title: 'Stripe', lines: ['payment'] },
+                { id: 'hook', lane: 's', row: 1, title: 'Webhook handler', lines: ['verify signature'] },
+                { id: 'ledger', lane: 's', row: 2, title: 'Message-ID log', lines: ['repeat → ignore'] },
+                { id: 'records', lane: 'd', row: 3, title: 'Purchase records', lines: ['one per purchase'] },
+                { id: 'click', lane: 'b', row: 4, title: 'Someone clicks', lines: ['edit · share · AI'] },
+                { id: 'rules', lane: 'd', row: 4, title: 'Database rules', lines: ['no license, no edit'] },
+                { id: 'wallet', lane: 's', row: 5, title: 'AI wallet', lines: ['reserve → settle'] },
+            ],
+            edges: [
+                { from: 'buy', to: 'stripe', label: 'pays', step: 1 },
+                { from: 'stripe', to: 'hook', label: 'webhook', step: 2 },
+                { from: 'hook', to: 'ledger', label: 'message ID', step: 3 },
+                { from: 'ledger', to: 'records', label: 'write once', step: 4 },
+                { from: 'records', to: 'rules', label: 'reads', step: 5 },
+                { from: 'click', to: 'rules', label: 'may I?', step: 5 },
+                { from: 'rules', to: 'wallet', label: 'AI request', step: 6 },
+            ],
+            steps: [
+                {
+                    n: 1, nodes: ['buy', 'stripe'], title: 'Payment happens at Stripe',
+                    body: 'Plans, seats and AI top-ups are bought through Stripe Checkout. Upgrades apply at once with proration (you pay only for the rest of the period). Downgrades wait for the period end. Cancel, resume and refund are covered, and institutions can buy through quotes and invoices.',
+                },
+                {
+                    n: 2, nodes: ['hook'], title: 'Stripe messages our server',
+                    body: 'Stripe sends a webhook: a message to our server when something happens. We check its signature, so we know it is really Stripe.',
+                    why: 'Answer webhooks fast and record handler failures. That way a bug in a handler cannot set off a storm of retries.',
+                },
+                {
+                    n: 3, nodes: ['ledger'], title: 'The same message twice is ignored',
+                    body: 'Payment services resend messages, so one purchase can arrive twice. A log of message IDs stops exact repeats.',
+                    why: 'A second layer sits in the database: a uniqueness rule means a monthly renewal extends one record instead of creating twelve a year.',
+                },
+                {
+                    n: 4, nodes: ['records'], title: 'Record what was bought, once',
+                    body: 'One message type owns each kind of purchase and writes it once. Renewals extend the record, with a grace period in case a message is lost.',
+                    why: 'The purchase records are the source of truth, not Stripe. Access checks stay fast and keep working during a Stripe outage.',
+                },
+                {
+                    n: 5, nodes: ['click', 'rules', 'records'], title: 'The database decides access',
+                    body: 'When someone edits, shares or creates, rules inside the database refuse edits without a valid license, even if app code forgets to check. They add up plan, seats and top-ups for the person, team and workspace.',
+                    why: 'Seat rules that can’t be gamed: only the invitee’s own plan makes them free on someone else’s study, so one paid seat can’t hand out free editors.',
+                },
+                {
+                    n: 6, nodes: ['wallet'], title: 'Charge the right AI budget',
+                    body: 'Each AI request reserves credit first and settles after, from the right wallet: personal, organization or classroom.',
+                    why: 'I merged five separate usage paths into this one metering point.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'SCI needed plans, subscriptions, seats and AI credit, without charging anyone twice or blocking their work.' },
+            { label: 'Where I started', text: 'Nine days after a teammate’s payment scaffold landed, I took billing to production. I wrote most of it and owned its 31 design decisions, each written down with the alternative I rejected.' },
+            { label: 'What changed', text: 'In testing, an upgrade created a second subscription instead of replacing the first. I fixed it before launch and wrote a three-layer hardening plan.' },
+            { label: 'The decision', text: 'Money in and access out meet only at the purchase records. Stripe writes them; access checks only read them.' },
+            { label: 'The result', text: 'A launch rehearsal where all 4 test suites passed with zero mismatches, and a real charge and refund verified in production.' },
+        ],
+        story: {
+            title: 'Production behind guardrails',
+            text: 'Agents worked from written handoff documents, planned before coding, and had hard stop rules for production. I ran the payment test scripts myself.',
+            quote: 'Do NOT make any writes to prod without my explicit go-ahead in chat.',
+        },
+        shots: {
+            caption: 'Real screen in Stripe’s test sandbox: the same payment message arrives twice, and the second is logged as a duplicate and ignored. Message IDs are masked; no real money moved.',
+            options: [{ label: 'Duplicate ignored', src: 'billing-duplicate.webp', w: 1600, h: 900, alt: 'Terminal: Stripe events forwarded to the local server, a resent checkout event, and the server log line “duplicate delivery … ignoring”. Event IDs are masked.' }],
+            dark: true,
+        },
+        proof: ['86% of billing commits mine', '31 written design decisions', 'Launch rehearsal: 4 of 4 suites passed, zero mismatches', 'Real charge and refund verified in production', 'Nightly mismatch report and daily payment-message alert'],
+    },
+    {
+        id: 'help',
+        title: 'Help chat and help center',
+        role: 'Sole author',
+        summary: 'Answers only from the help articles, with sources.',
+        lede: [
+            'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. Money and account questions go to a person.',
+            'I also built the help center itself, and an agent keeps it up to date every week.',
+        ],
+        diagram: {
+            title: 'Every answer is checked against what was actually read',
+            summary: 'A question from the browser goes to a router on our servers. Refund and account questions are handed to a person. How-to questions use read and search tools over the help center articles. Citations are checked on the server against the pages actually read before the answer returns with a source link. A weekly docs agent rewrites the help center.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'q', lane: 'b', row: 0, title: 'Question', lines: ['+ plan, seat, role'] },
+                { id: 'router', lane: 's', row: 1, title: 'Router', lines: ['4 kinds'] },
+                { id: 'llm', lane: 'd', row: 1, title: 'Language model', lines: ['sorts · answers'] },
+                { id: 'human', lane: 'b', row: 2, title: 'Hand off', lines: ['to a person'] },
+                { id: 'tools', lane: 's', row: 2, title: 'Read · search', lines: ['fixed sequence'] },
+                { id: 'hc', lane: 'd', row: 2, title: 'Help center', lines: ['articles'] },
+                { id: 'cite', lane: 's', row: 3, title: 'Citation check', lines: ['only what was read'] },
+                { id: 'ans', lane: 'b', row: 4, title: 'Answer', lines: ['+ source link'] },
+                { id: 'weekly', lane: 'd', row: 4, title: 'Docs agent', lines: ['every Sunday'] },
+            ],
+            edges: [
+                { from: 'q', to: 'router', label: 'question', step: 1 },
+                { from: 'router', to: 'llm', label: 'sort', step: 2, both: true },
+                { from: 'router', to: 'human', label: 'refund, account', step: 3, turn: 'target' },
+                { from: 'router', to: 'tools', label: 'how-to', step: 4 },
+                { from: 'tools', to: 'hc', label: 'read', step: 4 },
+                { from: 'tools', to: 'cite', label: '', step: 5 },
+                { from: 'cite', to: 'ans', label: 'checked', step: 5 },
+                { from: 'weekly', to: 'hc', label: 'rewrites', step: 6 },
+            ],
+            steps: [
+                { n: 1, nodes: ['q'], title: 'A question comes in', body: 'The chat also gets account facts: plan, seat, role, and which study you are in.' },
+                {
+                    n: 2, nodes: ['router', 'llm'], title: 'Sort the question',
+                    body: 'A router sorts it: small talk, needs a human, simple, or complex. A vocabulary map turns users’ words into SCI’s own terms.',
+                    why: 'Before launch, the router had to score at least 95% on hundreds of labelled questions. It scored 97.6%.',
+                },
+                {
+                    n: 3, nodes: ['router', 'human'], title: 'Money and accounts go to a person',
+                    body: 'Refunds and account deletion always reach a person. A backup rule applies even if the sorting step fails.',
+                    why: 'These are the questions where a wrong guess costs the most trust, so they leave the AI path entirely.',
+                },
+                {
+                    n: 4, nodes: ['tools', 'hc'], title: 'Look it up',
+                    body: 'Read and search tools fetch help articles. Complex questions follow a fixed, read-only sequence.',
+                    why: 'Support only reads data. An agent loop exists to make writes safe, so a fixed sequence is simpler and enough.',
+                },
+                { n: 5, nodes: ['cite', 'ans'], title: 'Answer with checked sources', body: 'Every cited article is checked on the server against what was actually read. Anything else is removed.' },
+                {
+                    n: 6, nodes: ['weekly', 'hc'], title: 'Keep the articles true',
+                    body: 'Every Sunday an agent reads the week’s merged changes, rewrites the articles users would notice, retakes screenshots, and opens one review request for a person.',
+                    why: 'When an answer is wrong, the quick fix is to patch the AI’s instructions. But the instructions are shared by every question, so I fix the article when that is the cause.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Users need answers inside SCI. A wrong answer about what SCI can do, or about billing, costs trust.' },
+            { label: 'Where I started', text: 'I wrote the design first, with launch targets. Two models (Fable 5.2 and Opus 5.5) each built the chat from it. A third session that built neither reviewed both and found five issues, all fixed.' },
+            { label: 'What changed', text: 'Replays showed the chat reading the help center’s silence as “SCI can’t do that”. I reproduced it, fixed it, and added a must-not-include check to the eval set.' },
+            { label: 'The decision', text: '“It seems to work” is not a launch criterion. An eval set (401 labelled questions with known right answers) decides.' },
+            { label: 'What’s next', text: 'Questions written from the docs tend to flatter a router built from the same docs. The next step is a held-out set of reviewed real conversations.' },
+        ],
+        results: {
+            caption: 'Measured, fixed, re-measured: replays before and after the fix',
+            rows: [
+                ['Wrong “SCI can’t do that” answer', '5 of 5', '0 of 5'],
+                ['Answers citing an expected help page', '47 of 49', '49 of 49'],
+            ],
+        },
+        shots: {
+            label: 'Ask the help chat',
+            caption: 'Real screens with demo data; the team’s address is blurred.',
+            options: [
+                { label: 'A how-to question', src: 'help-cited.webp', w: 1600, h: 900, alt: 'Help chat answering “How do I add phase change lines?” with numbered steps and a source link to the help article “Phases on a graph”.' },
+                { label: 'A refund request', src: 'help-handoff.webp', w: 1600, h: 900, alt: 'Help chat answering “I was charged twice and want a refund”: “This is something only our team can do, so I won’t guess,” with buttons to contact the team.' },
+            ],
+        },
+        proof: ['All of the support chat, its prompts and its eval set: mine', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
+    },
+    {
+        id: 'agents',
+        title: 'How I work with agents',
+        role: 'My workflow',
+        summary: 'Agents do the work, code enforces the rules, a person approves.',
+        lede: [
+            'I’ve used Claude Code, an AI coding agent, since my first week. Today most of my commits are written by agents I direct.',
+            'More output could also mean more AI-generated mess. So I treat my workflow like a product, and I build the checks the agents’ work has to pass. The loop below is how our two-person team keeps this much work reviewable.',
+        ],
+        diagram: {
+            title: 'The loop: agents do the work, code enforces the rules, a person approves',
+            summary: 'Agents find bugs and log each as a finding. People decide Fix, Later or Remove. Fix agents work in parallel in separate copies of the code, test first. Automatic checks and a reviewer agent check each fix against its bug report and can send it back. A person approves. Every Sunday a docs agent rewrites the help center and opens one review request.',
+            lanes: [
+                { id: 'a', label: 'Agents' },
+                { id: 'c', label: 'Code checks' },
+                { id: 'p', label: 'People' },
+            ],
+            nodes: [
+                { id: 'find', lane: 'a', row: 0, title: 'Find', lines: ['log each finding'] },
+                { id: 'decide', lane: 'p', row: 1, title: 'Decide', lines: ['Fix · Later · Remove'] },
+                { id: 'fix', lane: 'a', row: 2, title: 'Fix in parallel', lines: ['git worktrees'] },
+                { id: 'checks', lane: 'c', row: 3, title: 'Automatic checks', lines: ['tests · lint · CI'] },
+                { id: 'review', lane: 'a', row: 4, title: 'Reviewer agent', lines: ['fix vs. bug report'] },
+                { id: 'approve', lane: 'p', row: 5, title: 'Approve', lines: ['a person signs off'] },
+                { id: 'docs', lane: 'a', row: 6, title: 'Docs agent', lines: ['every Sunday'] },
+            ],
+            edges: [
+                { from: 'find', to: 'decide', label: '200+ findings', step: 2 },
+                { from: 'decide', to: 'fix', label: 'Fix', step: 3 },
+                { from: 'fix', to: 'checks', label: 'every change', step: 4 },
+                { from: 'checks', to: 'review', label: 'pass', step: 5 },
+                { from: 'review', to: 'fix', label: 'sent back', step: 5, dx: -22, back: true },
+                { from: 'review', to: 'approve', label: 'verified', step: 6 },
+                { from: 'approve', to: 'docs', label: 'merged', step: 7 },
+            ],
+            steps: [
+                { n: 1, nodes: ['find'], title: 'Find', body: 'Agents walk the product and log each bug or question as a numbered finding, with evidence. Over 200 so far.' },
+                { n: 2, nodes: ['decide'], title: 'Decide', body: 'Each finding is a row in the team’s shared list. People mark it Fix, Later or Remove.' },
+                {
+                    n: 3, nodes: ['fix'], title: 'Fix in parallel',
+                    body: 'Several agents each fix one finding, test first, in separate copies of the code (git worktrees). An integrator combines their commits. One batch fixed 40 findings plus 5 follow-ups.',
+                },
+                {
+                    n: 4, nodes: ['checks'], title: 'Code enforces the rules',
+                    body: 'Tests, a custom code-checker and CI checks run on every change.',
+                    why: 'Instructions to an AI can be ignored; a failing build can’t. The code-checker blocks any AI call that skips billing. A CI check blocks any new outside service that is missing from the legal register.',
+                },
+                {
+                    n: 5, nodes: ['review', 'fix'], title: 'A reviewer agent checks each fix',
+                    body: 'A reviewer agent reads each fix against the original bug report. In the first batch it sent back 7 of 16 “done” fixes, and those were redone.',
+                    why: 'Agents need a check too.',
+                },
+                { n: 6, nodes: ['approve'], title: 'A person approves', body: 'Nothing ships until a person signs off.' },
+                { n: 7, nodes: ['docs'], title: 'Docs keep up', body: 'Every Sunday a docs agent rewrites the help center from the week’s changes and opens one review request for a person.' },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Agents write code fast. Without checks, more output can mean more mess.' },
+            { label: 'Where I started', text: 'Claude Code from my first week, with a daily log of every change and decision.' },
+            { label: 'What changed', text: 'Each time something broke, I added a step: plans approved before code, parallel copies, a knowledge base mined from session logs, plan interrogation, checkpoints.' },
+            { label: 'The decision', text: 'Rules live in code, not in instructions. Agents do the work, code enforces the rules, a person approves.' },
+            { label: 'The result', text: 'About 50 commits a month in 2025, 394 in November 2026. Commits with tests went from 0% to 71%.' },
+        ],
+        proof: ['Reviewer sent back 7 of the first 16 fixes', '40 findings fixed in one batch', '200+ findings logged', 'A weekly docs agent, with a person approving'],
+    },
+]
+
+// Monthly record, July 2025 to November 2026 (November counted through the 25th).
+export const record = {
+    months: ['Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025', 'Dec 2025', 'Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'],
+    short: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+    commits: [16, 52, 73, 55, 46, 65, 92, 89, 91, 76, 93, 102, 100, 151, 170, 166, 394],
+    withTests: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 23, 81, 114, 82, 278],
+}
+
+// Workflow upgrades: [month index, day, name, what, why]
+export const upgrades = [
+    [0, 21, 'Claude Code and daily logs', 'Claude Code from my first week, with a daily log of every change and decision.', 'Every day’s work can be reproduced and reviewed.'],
+    [3, 13, 'Logger sub-agent', 'A helper agent writes the log while the main agent works.', 'The record keeps itself while the main agent stays on task.'],
+    [6, 30, 'Plan, then build', 'Plans are approved first, then built in a fresh session.', 'I review the approach before any code is written.'],
+    [7, 3, 'Parallel copies', 'A script creates separate copies of the code (git worktrees) with settings and rules included.', 'Several features move at once without agents colliding.'],
+    [7, 24, 'Logs become knowledge', 'Session logs are mined into a searchable base of lessons, now about 937 notes.', 'A mistake gets written down once and not repeated.'],
+    [11, 3, 'Plan interrogation', 'An agent cross-examines my plan into a numbered list of decisions before any code.', 'Unclear requirements surface before building, not after.'],
+    [12, 31, 'Orchestrator and checkpoints', 'One coordinating agent, one sub-agent per phase, and a stop whenever tests fail.', 'Large builds, like an 11-phase co-editor, without losing control.'],
+    [13, 6, 'Unattended runs', 'Agents run on a schedule, checked by their output files, not exit codes.', 'Recurring work happens without me at the keyboard.'],
+    [13, 19, 'Rules in code', 'A custom code-checker and CI checks enforce rules that agents can’t talk around.', 'Instructions can be ignored; a failing build can’t.'],
+    [14, 24, 'Automatic redaction', 'Saved session logs are scrubbed of secrets by default before they sync.', 'Secrets never reach synced logs.'],
+    [15, 23, 'Weekly docs agent', 'A Sunday agent rewrites the help center from the week’s changes and opens one review request.', 'The docs stay true to the code, with a person still approving.'],
+    [16, 5, 'Fix agents and a reviewer', 'Parallel fix agents, an integrator, and a reviewer agent checking each fix.', 'The reviewer sent back 7 of 16 “done” fixes. Agents need a check.'],
+]
+
+export const quotes = [
+    { text: 'Read that tracker first, verify the claims, then plan before editing. Settle the DELETE policy question with me before coding.', when: 'September 2026, to an agent' },
+    { text: 'If we are going to have a per-person ceiling, what is the point of having a shared pool of AI credit?', when: 'August 2026, questioning a billing design' },
+    { text: 'Isn’t it better to update the article instead of the prompt? The prompt is shared across all the questions.', when: 'November 2026' },
+]

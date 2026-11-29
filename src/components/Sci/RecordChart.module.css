@@ -1,0 +1,37 @@
+.figure { margin: 0; background: var(--sci-panel); border: 1px solid var(--sci-line); border-radius: 18px; padding: clamp(16px, 3vw, 28px); }
+.caption { font-size: 15px; color: var(--sci-muted); margin-bottom: 18px; max-width: 70ch; }
+.plot { position: relative; }
+.svg { display: block; overflow: visible; font-family: "Roboto", sans-serif; touch-action: pan-y; }
+.panelTitle { font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 500; fill: var(--sci-ink); }
+.grid { stroke: var(--sci-grid); stroke-width: 1; }
+.tick { fill: var(--sci-muted); font-variant-numeric: tabular-nums; }
+.bar { fill: var(--sci-series-1); transition: opacity 160ms; }
+.barOn { fill: var(--sci-series-1); stroke: var(--sci-ink); stroke-width: 1.5; }
+.line { fill: none; stroke: var(--sci-series-2); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--sci-series-2); stroke: var(--sci-panel); stroke-width: 2; }
+.direct { fill: var(--sci-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cross { stroke: var(--sci-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.marker circle { fill: var(--sci-badge); stroke: var(--sci-node-line); stroke-width: 1; }
+.marker text { fill: var(--sci-ink); font-weight: 700; }
+.tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; background: var(--sci-tip); color: var(--sci-ink); border: 1px solid var(--sci-node-line); border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.5; display: grid; gap: 2px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 2; }
+.tip span { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.keyBar, .keyLine { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.keyBar { background: var(--sci-series-1); }
+.keyLine { background: var(--sci-series-2); border-radius: 50%; }
+.note { font-size: 14px; color: var(--sci-muted); margin-top: 14px; }
+.details { margin-top: 14px; }
+.details summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--sci-line); border-radius: 8px; font-size: 14px; color: var(--sci-ink); }
+.details summary:hover { border-color: var(--sci-muted); }
+.details summary:focus-visible { outline: 2px solid var(--sci-accent); outline-offset: 3px; }
+.tableWrap { overflow-x: auto; margin-top: 14px; }
+.table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.table caption { text-align: left; color: var(--sci-muted); padding-bottom: 8px; font-size: 13px; }
+.table th, .table td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--sci-line); }
+.table th:first-child { text-align: left; font-weight: 500; }
+.table thead th { color: var(--sci-muted); font-weight: 500; }
+@media (forced-colors: active) {
+    .bar, .barOn, .dot, .keyBar, .keyLine { fill: CanvasText; background: CanvasText; }
+    .line { stroke: CanvasText; }
+    .panelTitle, .tick, .direct, .marker text { fill: CanvasText; }
+    .marker circle { fill: Canvas; stroke: CanvasText; }
+}
