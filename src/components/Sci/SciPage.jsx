@@ -81,19 +81,12 @@ function ShowcaseVideo() {
     )
 }
 
-// The agents story in three numbers, straight after the video. The detail is in part 8.
+// The agents story in one claim, straight after the video. The numbers and the detail are in part 8.
 function AgentsSummary({ onMore }) {
-    const last = record.commits.length - 1
-    const share = Math.round((100 * record.withTests[last]) / record.commits[last])
     return (
         <section className={styles.agentsSum} aria-labelledby="agents-sum-title">
             <h2 id="agents-sum-title" className={styles.sumTitle}>Most of my commits are written by agents I direct.</h2>
             <p className={styles.sumText}>Agents do the work, code enforces the rules, a person approves. I build the checks their work has to pass.</p>
-            <dl className={styles.stats}>
-                <div><dt>{record.commits[last]} commits</dt><dd>in November 2026, up from about 50 a month in 2025</dd></div>
-                <div><dt>{share}% with tests</dt><dd>up from 0% before June 2026</dd></div>
-                <div><dt>7 of 16 sent back</dt><dd>by the reviewer agent in the first batch of fixes, then redone</dd></div>
-            </dl>
             <a className={styles.sumLink} href="#/sci/agents" onClick={(e) => { e.preventDefault(); onMore() }}>
                 See the loop and the twelve upgrades <Arrow />
             </a>

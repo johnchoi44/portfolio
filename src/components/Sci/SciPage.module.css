@@ -83,13 +83,10 @@
     .playButton:hover { transform: translateY(-50%) scale(1.03); }
 }
 
-/* Agents summary, straight after the video */
+/* Agents summary, straight after the video: one claim and a link */
 .agentsSum { max-width: 1200px; margin: clamp(56px, 8vw, 104px) auto 0; padding: 0 var(--gutter); }
 .sumTitle { font-size: clamp(28px, 3.6vw, 40px); font-weight: 500; letter-spacing: -.03em; line-height: 1.08; margin: 0; max-width: 24ch; }
 .sumText { margin-top: 14px; color: var(--sci-body); max-width: 62ch; }
-.stats { margin: 28px 0 0; padding: 22px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px 40px; border-top: 1px solid var(--sci-line); border-bottom: 1px solid var(--sci-line); }
-.stats dt { font-family: "Outfit", sans-serif; font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stats dd { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--sci-body); }
 .sumLink { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--sci-accent); color: var(--sci-accent-text) !important; font-weight: 500; font-size: 15px; text-decoration: none; }
 .sumLink:hover { background: var(--sci-step-on); }
 
