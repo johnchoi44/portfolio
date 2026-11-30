@@ -5,14 +5,14 @@ import styles from './ArchFlow.module.css'
 // The step list is the text equivalent; the SVG highlights the active step.
 // Steps become active on click/focus, and (on wide screens) as each step scrolls past the middle of the viewport.
 
-const W = 440
+const W_DEFAULT = 440
 const PAD_X = 4
 const TOP = 46
 const NODE_H = 60
 const ROW_H = 100
 const GAP = ROW_H - NODE_H
 
-function layout(lanes, nodes) {
+function layout(lanes, nodes, W) {
     const laneW = (W - PAD_X * 2) / lanes.length
     const nodeW = laneW - 18
     const laneIndex = Object.fromEntries(lanes.map((l, i) => [l.id, i]))
@@ -67,10 +67,15 @@ function labelWidth(text) {
 
 export default function ArchFlow({ diagram, sectionId }) {
     const { title, summary, lanes, nodes, edges, steps } = diagram
+    const W = diagram.width || W_DEFAULT
     const [active, setActive] = useState(steps[0].n)
     const uid = useId().replace(/:/g, '')
     const listRef = useRef(null)
-    const { laneW, boxes, H } = useMemo(() => layout(lanes, nodes), [lanes, nodes])
+    // A click or keyboard focus wins over the scroll-linked highlight for a moment: focusing a step scrolls it,
+    // and that scroll must not move the highlight to whichever step happens to sit mid-screen.
+    const pickedAt = useRef(0)
+    const pick = (n) => { pickedAt.current = performance.now(); setActive(n) }
+    const { laneW, boxes, H } = useMemo(() => layout(lanes, nodes, W), [lanes, nodes, W])
     const routes = useMemo(() => edges.map((e) => ({ ...e, ...route(e, boxes) })), [edges, boxes])
 
     const activeStep = steps.find((s) => s.n === active)
@@ -93,6 +98,7 @@ export default function ArchFlow({ diagram, sectionId }) {
             observer?.disconnect()
             if (!wide.matches) return
             observer = new IntersectionObserver((entries) => {
+                if (performance.now() - pickedAt.current < 1200) return
                 const hit = entries.filter((en) => en.isIntersecting)
                 if (hit.length) setActive(Number(hit[hit.length - 1].target.dataset.step))
             }, { rootMargin: '-45% 0px -50% 0px' })
@@ -186,7 +192,7 @@ export default function ArchFlow({ diagram, sectionId }) {
                             <h4 className={styles.stepHead}>
                                 <button type="button" className={styles.stepButton} aria-current={on ? 'step' : undefined}
                                     aria-describedby={`${sectionId}-hint`}
-                                    onClick={() => setActive(s.n)} onFocus={() => setActive(s.n)}>
+                                    onClick={() => pick(s.n)} onFocus={() => pick(s.n)}>
                                     <span className={styles.num} aria-hidden="true">{s.n}</span>
                                     <span><span className={styles.srOnly}>Step {s.n}: </span>{s.title}</span>
                                 </button>

@@ -62,7 +62,7 @@ function ShowcaseVideo() {
                 )}
             </div>
             <figcaption className={styles.videoCaption}>
-                <span>A short tour of SCI, recorded on demo data. Narrated, with captions.</span>
+                <span>One study, start to finish, then the weekly help-center run. Recorded on demo data. Narrated, with captions.</span>
                 <details className={styles.transcript}>
                     <summary>Read the transcript</summary>
                     {transcript == null && <p>Loading…</p>}
@@ -113,7 +113,7 @@ function DiveDeeper() {
     )
 }
 
-function ShotSwitcher({ shots }) {
+function ShotSwitcher({ shots, badge = 'Real screen' }) {
     const [i, setI] = useState(0)
     const opt = shots.options[i]
     return (
@@ -129,7 +129,7 @@ function ShotSwitcher({ shots }) {
             <div className={`${styles.frame} ${shots.dark ? styles.frameDark : ''}`}>
                 <img src={media(opt.src)} alt={opt.alt} width={opt.w} height={opt.h} loading="lazy" decoding="async" />
             </div>
-            <figcaption className={styles.shotCaption}><span className={styles.real}>Real screen</span>{shots.caption}</figcaption>
+            <figcaption className={styles.shotCaption}><span className={styles.real}>{shots.badge || badge}</span>{shots.caption}</figcaption>
         </figure>
     )
 }
@@ -205,7 +205,7 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
                     <source src={media(clip.src)} type="video/mp4" />
                 </video>
             </div>
-            <figcaption id={captionId} className={styles.shotCaption}><span className={styles.real}>Real screen</span>{clip.caption}</figcaption>
+            <figcaption id={captionId} className={styles.shotCaption}><span className={styles.real}>{clip.badge || 'Real screen'}</span>{clip.caption}</figcaption>
             {chapters && (
                 <ol className={styles.chapters} aria-label="Jump to a moment in this clip">
                     {chapters.map(([t, label], j) => (
@@ -411,6 +411,81 @@ function Quotes() {
     )
 }
 
+function CrossLink({ link }) {
+    return (
+        <p className={styles.crossLink}>
+            <span>{link.text}</span>
+            <a href="#/sci" onClick={(e) => { e.preventDefault(); jumpTo(link.to) }}>
+                {link.label}
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </a>
+        </p>
+    )
+}
+
+// Old screenshot vs the one the weekly run retook. A native range input drives a wipe (keyboard: arrows, Home, End),
+// and two buttons jump to either end. Nothing animates on its own, so reduced motion needs no special case.
+function Compare({ pairs }) {
+    const [k, setK] = useState(0)
+    const [split, setSplit] = useState(50)
+    const id = useId()
+    const p = pairs.items[k]
+    return (
+        <figure className={styles.compare}>
+            <div className={styles.switcher} role="group" aria-label={pairs.label}>
+                <span className={styles.switchLabel} aria-hidden="true">{pairs.label}</span>
+                {pairs.items.map((o, j) => (
+                    <button key={o.key} type="button" aria-pressed={j === k} className={styles.switchButton}
+                        onClick={() => { setK(j); setSplit(50) }}>{o.label}</button>
+                ))}
+            </div>
+            <div className={`${styles.frame} ${styles.compareFrame}`} style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+                <img src={media(p.before)} alt={p.beforeAlt} width={p.w} height={p.h} loading="lazy" decoding="async" />
+                <div className={styles.compareAfter} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
+                    <img src={media(p.after)} alt={p.afterAlt} width={p.w} height={p.h} loading="lazy" decoding="async" />
+                </div>
+                <span className={styles.compareLine} style={{ left: `${split}%` }} aria-hidden="true" />
+            </div>
+            <div className={styles.compareControls}>
+                <button type="button" className={styles.switchButton} aria-pressed={split === 0} onClick={() => setSplit(0)}>Before</button>
+                <label htmlFor={`${id}-r`} className={styles.srOnly}>Wipe from the old screenshot to the retaken one</label>
+                <input id={`${id}-r`} type="range" min="0" max="100" step="1" value={split}
+                    aria-valuetext={split === 0 ? 'Old screenshot only' : split === 100 ? 'Retaken screenshot only' : `${split}% of the retaken screenshot shown, from the left`}
+                    onChange={(e) => setSplit(Number(e.target.value))} className={styles.range} />
+                <button type="button" className={styles.switchButton} aria-pressed={split === 100} onClick={() => setSplit(100)}>After · retaken</button>
+            </div>
+            <figcaption className={styles.shotCaption}><span className={styles.real}>Real screens · demo account</span>{p.caption}</figcaption>
+        </figure>
+    )
+}
+
+function WeeklyVisuals({ w }) {
+    return (
+        <div className={styles.weeklyBlock}>
+            <h3 className={styles.subhead}>One real run, shown</h3>
+            <p className={styles.subLede}>From the run of November 30, 2026, for the weeks of November 16 and 23. Nothing here is invented; identifiers are hidden.</p>
+            <div className={styles.weeklyGrid}>
+                <div>
+                    <h4 className={styles.miniHead}>1 · It reads the week</h4>
+                    <Clip clip={w.terminal} />
+                </div>
+                <div>
+                    <h4 className={styles.miniHead}>2 · It updates the articles</h4>
+                    <ShotSwitcher shots={w.diffs} />
+                </div>
+                <div>
+                    <h4 className={styles.miniHead}>3 · It retakes screenshots</h4>
+                    <Compare pairs={w.pairs} />
+                </div>
+                <div>
+                    <h4 className={styles.miniHead}>4 · A person approves</h4>
+                    <ShotSwitcher shots={w.pr} />
+                </div>
+            </div>
+        </div>
+    )
+}
+
 function Part({ s, index }) {
     const isAgents = s.id === 'agents'
     return (
@@ -427,6 +502,8 @@ function Part({ s, index }) {
                     {s.lede.map((p) => <p key={p}>{p}</p>)}
                 </div>
             </header>
+
+            {s.link && <CrossLink link={s.link} />}
 
             {isAgents && <AgentsExtras />}
 
@@ -468,6 +545,7 @@ function Part({ s, index }) {
 
             {s.shots && <ShotSwitcher shots={s.shots} />}
             {s.clips && !s.rules && <Clips set={s.clips} id={s.id} />}
+            {s.weekly && <WeeklyVisuals w={s.weekly} />}
             {isAgents && <AgentsScreens />}
             {isAgents && <Quotes />}
 
@@ -516,8 +594,9 @@ export default function SciPage() {
                     <header className={styles.engHead}>
                         <h2 id="engineering-title" tabIndex={-1} className={styles.engTitle}>How I built it</h2>
                         <p className={styles.engLede}>
-                            Seven parts, in the same order as the video. Each has a diagram of the browser, our servers and the data,
-                            step by step. Then the journey: the problem, what I tried first, what changed, the decision and the result.
+                            Eight parts, in the same order as the video: one study from plan to help, then the weekly run that keeps
+                            the help center right, then how I work with agents. Each has a diagram, step by step. Then the journey:
+                            the problem, what I tried, what changed, the decision and the result.
                         </p>
                     </header>
                     <nav aria-label="Parts on this page">

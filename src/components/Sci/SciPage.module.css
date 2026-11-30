@@ -58,8 +58,13 @@
 .heroCopy p + p { margin-top: 10px; color: var(--sci-ink); font-weight: 500; }
 
 /* Video */
-.video { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
-.player { position: relative; border-radius: 18px; overflow: hidden; background: #0b1220; border: 1px solid var(--sci-line); box-shadow: 0 30px 80px -30px rgba(6, 182, 212, .25); aspect-ratio: 16 / 9; }
+/* As wide as the screen allows (16 px gutters on phones, 24 px from 768 px up) but never taller than the viewport,
+   always 16:9. The poster and aspect-ratio reserve the box, so nothing shifts when the video loads. */
+.video { --vgut: 16px; margin: 0; padding: 0 var(--vgut); }
+.player, .videoCaption { width: 100%; max-width: calc((100vh - 24px) * 16 / 9); margin-inline: auto; }
+@supports (height: 100svh) { .player, .videoCaption { max-width: calc((100svh - 24px) * 16 / 9); } }
+@media (min-width: 768px) { .video { --vgut: 24px; } }
+.player { position: relative; border-radius: clamp(10px, 1.4vw, 18px); overflow: hidden; background: #0b1220; border: 1px solid var(--sci-line); box-shadow: 0 30px 80px -30px rgba(6, 182, 212, .25); aspect-ratio: 16 / 9; }
 .player video { width: 100%; height: 100%; object-fit: contain; background: #0b1220; }
 .playButton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 14px; padding: 12px 24px 12px 12px; border-radius: 999px; border: 0; background: rgba(11, 18, 32, .86); color: #fff; cursor: pointer; box-shadow: 0 12px 40px rgba(0, 0, 0, .4); transition: transform 240ms cubic-bezier(.22, 1, .36, 1), background-color 200ms; }
 .playButton:hover { background: rgba(11, 18, 32, .96); transform: translate(-50%, -50%) scale(1.03); }
@@ -175,6 +180,26 @@
 .real { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 5px; background: var(--sci-badge); color: var(--sci-ink); font-size: 12.5px; }
 .agentScreens { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 28px; }
 
+/* Cross-links between the help chat and the weekly run */
+.crossLink { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 18px; border: 1px solid var(--sci-why-line); background: var(--sci-why); border-radius: 12px; color: var(--sci-body); font-size: 16px; max-width: 100%; }
+.crossLink a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sci-accent); color: var(--sci-accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.crossLink a:hover { background: var(--sci-step-on); }
+
+/* The weekly run: one real run, four views */
+.weeklyBlock { margin-top: clamp(40px, 6vw, 64px); }
+.weeklyBlock > .subLede { margin-top: -8px; max-width: 70ch; color: var(--sci-body); }
+.weeklyGrid { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 40px 28px; align-items: start; }
+.weeklyGrid .shot, .weeklyGrid .compare { margin-top: 0; }
+.miniHead { font-size: 17px; font-weight: 500; margin: 0 0 12px; color: var(--sci-ink); letter-spacing: -.01em; }
+.compare { margin: 0; }
+.compareFrame { position: relative; }
+.compareFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.compareAfter { position: absolute; inset: 0; }
+.compareLine { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--sci-accent); box-shadow: 0 0 0 1px rgba(4, 32, 42, .5); pointer-events: none; }
+.compareControls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.range { flex: 1 1 auto; min-width: 0; height: 40px; accent-color: var(--sci-accent); cursor: pointer; }
+.range:focus-visible { outline: 2px solid var(--sci-accent); outline-offset: 2px; }
+
 /* Clips: silent screen recordings */
 .clipBlock { margin-top: clamp(40px, 6vw, 64px); }
 .clipBlock .subLede { margin-top: -8px; max-width: 70ch; }
@@ -256,6 +281,7 @@
     .story { padding: 18px; }
     .clipTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .clipTab { padding: 0 12px 2px; }
+    .compareControls .switchButton { padding: 0 10px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .page *, .page *::before, .page *::after { transition: none !important; animation: none !important; }
@@ -265,6 +291,8 @@
     .switchButton[aria-pressed="true"] { background: Highlight; color: HighlightText !important; }
     .clipTab[aria-selected="true"], .chapters button[aria-current="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
     .tabBar > span { background: CanvasText; }
+    .compareLine { background: Highlight; }
+    .crossLink a { border-color: LinkText; color: LinkText; }
     .journey li::before { border-color: CanvasText; }
     .plateTop, .plateSide, .plateSide2 { stroke: CanvasText; }
 }

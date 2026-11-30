@@ -14,72 +14,6 @@ const APP_LANES = [
 
 export const sections = [
     {
-        id: 'poster',
-        title: 'Poster studio',
-        role: 'I led it',
-        summary: 'The AI drafts a conference poster from the study.',
-        lede: [
-            'Researchers used to rebuild a conference poster by hand in PowerPoint or Canva, and again each time the data changed.',
-            'In SCI, the AI drafts the poster from the study. Then the researcher edits it like a design tool: drag, resize, restyle, export.',
-        ],
-        diagram: {
-            title: 'What happens when you recolor a poster',
-            summary: 'An edit in the browser becomes a small operation that knows its own undo. It waits in a browser outbox, goes to the sync server, and is folded into snapshots in the database. AI edits arrive as operations on the same path.',
-            lanes: APP_LANES,
-            nodes: [
-                { id: 'edit', lane: 'b', row: 0, title: 'You edit', lines: ['drag · type · recolor'] },
-                { id: 'ai', lane: 's', row: 0, title: 'AI editor', lines: ['sends operations'] },
-                { id: 'op', lane: 'b', row: 1, title: 'Operation', lines: ['do + its undo'] },
-                { id: 'outbox', lane: 'b', row: 2, title: 'Browser outbox', lines: ['IndexedDB'] },
-                { id: 'sync', lane: 's', row: 2, title: 'Sync server', lines: ['one per poster'] },
-                { id: 'snap', lane: 'd', row: 3, title: 'Snapshots', lines: ['MongoDB'] },
-            ],
-            edges: [
-                { from: 'edit', to: 'op', label: 'becomes', step: 2, side: 'left', dx: -14 },
-                { from: 'op', to: 'outbox', label: 'queued', step: 3 },
-                { from: 'outbox', to: 'sync', label: 'sends', step: 4 },
-                { from: 'sync', to: 'snap', label: 'folds in', step: 5 },
-                { from: 'ai', to: 'op', label: 'AI ops', step: 6, dx: 18 },
-            ],
-            steps: [
-                { n: 1, nodes: ['edit'], title: 'You make an edit', body: 'Drag a box, type, or recolor the whole poster in one click.' },
-                {
-                    n: 2, nodes: ['op'], title: 'The edit becomes an operation',
-                    body: 'Each edit is saved as a small operation that also knows its inverse: how to undo itself. A recolor becomes “do: scheme → Violet” and “undo: scheme → Forest”.',
-                    why: 'A poster is one big document that people edit for hours. Saving the whole thing on every drag is slow, and a crash loses work. So I save changes, not the poster.',
-                },
-                { n: 3, nodes: ['outbox'], title: 'Saved in the browser first', body: 'The operation waits in an outbox inside the browser’s own database (IndexedDB). It survives a reload, a crash, or going offline.' },
-                {
-                    n: 4, nodes: ['sync'], title: 'Sent to the sync server',
-                    body: 'The outbox sends operations to the server that keeps each poster in order. Live co-editing (part 3) uses this same path.',
-                    why: 'Because edits were already small operations, live co-editing, AI edits and an exact Reject could all reuse them later.',
-                },
-                { n: 5, nodes: ['snap'], title: 'Folded into snapshots', body: 'The database keeps a compact copy of the poster, not every step forever.' },
-                {
-                    n: 6, nodes: ['ai', 'op'], title: 'AI edits use the same path',
-                    body: 'When you ask the AI for a change, it arrives as operations too. Reject runs the inverses, so the poster goes back exactly, even while a co-author is editing.',
-                },
-            ],
-        },
-        journey: [
-            { label: 'The problem', text: 'Posters are big documents, edited for hours. Researchers rebuilt them by hand each time the data changed.' },
-            { label: 'The obvious way', text: 'Save the whole poster after every change. That is slow, and a browser crash loses work.' },
-            { label: 'What changed', text: 'I saved changes instead: small operations that know their inverse, queued in the browser and folded into snapshots.' },
-            { label: 'The decision', text: 'Nothing is destroyed. Even a crop is stored as fractions of the original figure, not pixels, so it can always be undone. I wrote this up as the project’s first architecture decision record (a short document that records a design choice and why).' },
-            { label: 'The result', text: 'Groups, layers, lock and exact inches work like a design tool. Graphs and tables stay linked to the study, not pasted in as images.' },
-        ],
-        shots: {
-            label: 'Color scheme',
-            caption: 'Real screens of the same poster. One click recolors every section; the layout and text stay put. Demo data.',
-            options: [
-                { label: 'Forest & sage', src: 'poster-forest.webp', w: 1300, h: 602, alt: 'The AI-drafted poster in the Forest and sage scheme: green title and mint background.' },
-                { label: 'Violet accent', src: 'poster-violet.webp', w: 1300, h: 603, alt: 'The same poster recolored with a violet title band.' },
-                { label: 'Clinical slate', src: 'poster-slate.webp', w: 1300, h: 603, alt: 'The same poster recolored with a dark navy title band.' },
-            ],
-        },
-        proof: ['83% of the poster editor’s commits are mine', '89% of its save-and-sync engine’s commits', 'Poster AI editor: all mine', 'Written decision record: non-destructive crop'],
-    },
-    {
         id: 'plan',
         title: 'Plan the study',
         role: 'I led it',
@@ -340,6 +274,72 @@ export const sections = [
         proof: ['Graph AI editor v1: designed and built by me', 'Poster AI editor: every commit mine', 'Table AI editor: I led it', 'AI edits work alongside live co-authors', 'Review cards built for screen-reader users'],
     },
     {
+        id: 'poster',
+        title: 'Poster studio',
+        role: 'I led it',
+        summary: 'The AI drafts a conference poster from the study.',
+        lede: [
+            'Researchers used to rebuild a conference poster by hand in PowerPoint or Canva, and again each time the data changed.',
+            'In SCI, the AI drafts the poster from the study. Then the researcher edits it like a design tool: drag, resize, restyle, export.',
+        ],
+        diagram: {
+            title: 'What happens when you recolor a poster',
+            summary: 'An edit in the browser becomes a small operation that knows its own undo. It waits in a browser outbox, goes to the sync server, and is folded into snapshots in the database. AI edits arrive as operations on the same path.',
+            lanes: APP_LANES,
+            nodes: [
+                { id: 'edit', lane: 'b', row: 0, title: 'You edit', lines: ['drag · type · recolor'] },
+                { id: 'ai', lane: 's', row: 0, title: 'AI editor', lines: ['sends operations'] },
+                { id: 'op', lane: 'b', row: 1, title: 'Operation', lines: ['do + its undo'] },
+                { id: 'outbox', lane: 'b', row: 2, title: 'Browser outbox', lines: ['IndexedDB'] },
+                { id: 'sync', lane: 's', row: 2, title: 'Sync server', lines: ['one per poster'] },
+                { id: 'snap', lane: 'd', row: 3, title: 'Snapshots', lines: ['MongoDB'] },
+            ],
+            edges: [
+                { from: 'edit', to: 'op', label: 'becomes', step: 2, side: 'left', dx: -14 },
+                { from: 'op', to: 'outbox', label: 'queued', step: 3 },
+                { from: 'outbox', to: 'sync', label: 'sends', step: 4 },
+                { from: 'sync', to: 'snap', label: 'folds in', step: 5 },
+                { from: 'ai', to: 'op', label: 'AI ops', step: 6, dx: 18 },
+            ],
+            steps: [
+                { n: 1, nodes: ['edit'], title: 'You make an edit', body: 'Drag a box, type, or recolor the whole poster in one click.' },
+                {
+                    n: 2, nodes: ['op'], title: 'The edit becomes an operation',
+                    body: 'Each edit is saved as a small operation that also knows its inverse: how to undo itself. A recolor becomes “do: scheme → Violet” and “undo: scheme → Forest”.',
+                    why: 'A poster is one big document that people edit for hours. Saving the whole thing on every drag is slow, and a crash loses work. So I save changes, not the poster.',
+                },
+                { n: 3, nodes: ['outbox'], title: 'Saved in the browser first', body: 'The operation waits in an outbox inside the browser’s own database (IndexedDB). It survives a reload, a crash, or going offline.' },
+                {
+                    n: 4, nodes: ['sync'], title: 'Sent to the sync server',
+                    body: 'The outbox sends operations to the server that keeps each poster in order. Live co-editing (part 3) uses this same path.',
+                    why: 'Because edits were already small operations, live co-editing, AI edits and an exact Reject could all reuse them later.',
+                },
+                { n: 5, nodes: ['snap'], title: 'Folded into snapshots', body: 'The database keeps a compact copy of the poster, not every step forever.' },
+                {
+                    n: 6, nodes: ['ai', 'op'], title: 'AI edits use the same path',
+                    body: 'When you ask the AI for a change, it arrives as operations too. Reject runs the inverses, so the poster goes back exactly, even while a co-author is editing.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'Posters are big documents, edited for hours. Researchers rebuilt them by hand each time the data changed.' },
+            { label: 'The obvious way', text: 'Save the whole poster after every change. That is slow, and a browser crash loses work.' },
+            { label: 'What changed', text: 'I saved changes instead: small operations that know their inverse, queued in the browser and folded into snapshots.' },
+            { label: 'The decision', text: 'Nothing is destroyed. Even a crop is stored as fractions of the original figure, not pixels, so it can always be undone. I wrote this up as the project’s first architecture decision record (a short document that records a design choice and why).' },
+            { label: 'The result', text: 'Groups, layers, lock and exact inches work like a design tool. Graphs and tables stay linked to the study, not pasted in as images.' },
+        ],
+        shots: {
+            label: 'Color scheme',
+            caption: 'Real screens of the same poster. One click recolors every section; the layout and text stay put. Demo data.',
+            options: [
+                { label: 'Forest & sage', src: 'poster-forest.webp', w: 1300, h: 602, alt: 'The AI-drafted poster in the Forest and sage scheme: green title and mint background.' },
+                { label: 'Violet accent', src: 'poster-violet.webp', w: 1300, h: 603, alt: 'The same poster recolored with a violet title band.' },
+                { label: 'Clinical slate', src: 'poster-slate.webp', w: 1300, h: 603, alt: 'The same poster recolored with a dark navy title band.' },
+            ],
+        },
+        proof: ['83% of the poster editor’s commits are mine', '89% of its save-and-sync engine’s commits', 'Poster AI editor: all mine', 'Written decision record: non-destructive crop'],
+    },
+    {
         id: 'billing',
         title: 'Billing with Stripe',
         role: 'I led it',
@@ -449,13 +449,14 @@ export const sections = [
         title: 'Help chat and help center',
         role: 'Sole author',
         summary: 'Answers only from the help articles, with sources.',
+        link: { to: 'weekly', label: 'See the weekly help-center run', text: 'An agent keeps these articles in step with the product every week, and a person approves. This is why the chat stays right.' },
         lede: [
             'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. Money and account questions go to a person.',
             'The articles it reads come from the help center, which I also built: the public site of how-to guides, with categories, search and screenshots. An agent keeps it up to date every week.',
         ],
         diagram: {
             title: 'Every answer is checked against what was actually read',
-            summary: 'A question from the browser goes to a router on our servers. Refund and account questions are handed to a person. How-to questions use read and search tools over the help center articles. Citations are checked on the server against the pages actually read before the answer returns with a source link. A weekly docs agent rewrites the help center.',
+            summary: 'A question from the browser goes to a router on our servers. Refund and account questions are handed to a person. How-to questions use read and search tools over the help center articles. Citations are checked on the server against the pages actually read before the answer returns with a source link. A weekly agent run updates the help center.',
             lanes: APP_LANES,
             nodes: [
                 { id: 'q', lane: 'b', row: 0, title: 'Question', lines: ['+ plan, seat, role'] },
@@ -466,7 +467,7 @@ export const sections = [
                 { id: 'hc', lane: 'd', row: 2, title: 'Help center', lines: ['articles'] },
                 { id: 'cite', lane: 's', row: 3, title: 'Citation check', lines: ['only what was read'] },
                 { id: 'ans', lane: 'b', row: 4, title: 'Answer', lines: ['+ source link'] },
-                { id: 'weekly', lane: 'd', row: 4, title: 'Docs agent', lines: ['every Sunday'] },
+                { id: 'weekly', lane: 'd', row: 4, title: 'Weekly run', lines: ['updates articles'] },
             ],
             edges: [
                 { from: 'q', to: 'router', label: 'question', step: 1 },
@@ -498,7 +499,7 @@ export const sections = [
                 { n: 5, nodes: ['cite', 'ans'], title: 'Answer with checked sources', body: 'Every cited article is checked on the server against what was actually read. Anything else is removed.' },
                 {
                     n: 6, nodes: ['weekly', 'hc'], title: 'Keep the articles true',
-                    body: 'Every Sunday an agent reads the week’s merged changes, rewrites the articles users would notice, retakes screenshots, and opens one review request for a person.',
+                    body: 'Every week an agent reads the week’s merged changes, updates the articles users would notice, retakes screenshots, and opens one pull request for a person to review. The next part shows how.',
                     why: 'When an answer is wrong, the quick fix is to patch the AI’s instructions. But the instructions are shared by every question, so I fix the article when that is the cause.',
                 },
             ],
@@ -537,6 +538,164 @@ export const sections = [
         proof: ['All of the support chat, its prompts and its eval set: mine', 'The help center it reads from: built by me', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
     },
     {
+        id: 'weekly',
+        title: 'The weekly help-center run',
+        role: 'I built it',
+        summary: 'Every week an agent updates the help center from what shipped; a person approves.',
+        link: { to: 'help', label: 'Back to the help chat', text: 'The help chat answers only from these articles. This run is why the chat stays right.' },
+        lede: [
+            'Products change every week. Screens get new controls, messages get new wording, and the help articles that describe them fall behind. The help chat answers only from those articles, so a stale article becomes a wrong answer.',
+            'So every week an AI agent, Claude Code running headless (with nobody at the keyboard), reads what was merged, updates the articles a user would notice, retakes outdated screenshots in a real browser, and opens one pull request. It never merges. A person reviews and merges it.',
+        ],
+        diagram: {
+            title: 'One weekly run, from the schedule to a person’s merge',
+            summary: 'A launchd job on my Mac starts headless Claude Code with a 4-hour limit. It reads the pull requests merged to main since the last run, keeps the changes a user would notice that are live, checks the facts in the code on main and edits the articles. It drives Chrome on a local dev server with demo accounts to retake screenshots whose screens changed, runs the help-center tests and checks, and opens or adds to one pull request. A person reviews and merges it, and then the help chat answers from the updated articles.',
+            width: 560,
+            lanes: [
+                { id: 'm', label: 'My Mac' },
+                { id: 'r', label: 'Repo & PRs' },
+                { id: 'b', label: 'Browser' },
+                { id: 'p', label: 'People' },
+            ],
+            nodes: [
+                { id: 'sched', lane: 'm', row: 0, title: 'Weekly schedule', lines: ['launchd job'] },
+                { id: 'agent', lane: 'm', row: 1, title: 'Claude Code', lines: ['headless, 4 h max'] },
+                { id: 'merged', lane: 'r', row: 1, title: 'Merged PRs', lines: ['since last run'] },
+                { id: 'triage', lane: 'm', row: 2, title: 'Triage', lines: ['visible? live?'] },
+                { id: 'code', lane: 'r', row: 2, title: 'Code on main', lines: ['facts checked here'] },
+                { id: 'articles', lane: 'r', row: 3, title: 'Articles', lines: ['edited on a branch'] },
+                { id: 'chrome', lane: 'b', row: 3, title: 'Chrome', lines: ['local dev server'] },
+                { id: 'shots', lane: 'b', row: 4, title: 'Screenshots', lines: ['demo accounts only'] },
+                { id: 'checks', lane: 'm', row: 4, title: 'Checks', lines: ['tests · nav · lint'] },
+                { id: 'pr', lane: 'r', row: 5, title: 'Pull request', lines: ['one at a time'] },
+                { id: 'review', lane: 'p', row: 5, title: 'A person', lines: ['reviews · merges'] },
+                { id: 'live', lane: 'b', row: 6, title: 'Help center', lines: ['the chat reads it'] },
+            ],
+            edges: [
+                { from: 'sched', to: 'agent', label: 'starts', step: 1 },
+                { from: 'agent', to: 'merged', label: 'reads', step: 2 },
+                { from: 'agent', to: 'triage', label: 'each change', step: 3 },
+                { from: 'triage', to: 'code', label: 'check', step: 4 },
+                { from: 'code', to: 'articles', label: 'edit', step: 4 },
+                { from: 'articles', to: 'chrome', label: 'retake', step: 5 },
+                { from: 'chrome', to: 'shots', label: 'changed only', step: 5 },
+                { from: 'shots', to: 'checks', label: 'then', step: 6 },
+                { from: 'checks', to: 'pr', label: 'passed', step: 7 },
+                { from: 'pr', to: 'review', label: 'asks', step: 8 },
+                { from: 'review', to: 'live', label: 'merges', step: 8 },
+            ],
+            steps: [
+                {
+                    n: 1, nodes: ['sched', 'agent'], title: 'It starts by itself every week',
+                    body: 'A launchd job (the scheduler built into macOS) on my Mac starts Claude Code in headless mode. A hard limit stops the run after 4 hours.',
+                    why: 'Nobody can answer a question during a headless run, so it never stops to ask. Anything it would ask goes into the pull request as a question for the reviewer, and the run carries on with the safe choice.',
+                },
+                {
+                    n: 2, nodes: ['agent', 'merged'], title: 'It reads the week’s merged changes',
+                    body: 'It reads every pull request merged to main since the last change it processed, with its diff (git and the GitHub CLI, gh).',
+                    why: 'Git history is the changelog. Nobody has to remember to tell the docs that something changed.',
+                },
+                {
+                    n: 3, nodes: ['triage'], title: 'It keeps only what a user would notice',
+                    body: 'For each change it asks two questions: would a user notice it, and is it live in production? Work behind a feature flag that is off is left out, and so are internal changes such as tests or refactors.',
+                    why: 'The help center describes what the product does today, for the people using it.',
+                },
+                {
+                    n: 4, nodes: ['code', 'articles'], title: 'It checks the facts in the code, then edits',
+                    body: 'It edits the affected articles on a help-center branch. Every fact is checked in the code on main before it is written.',
+                    why: 'Pull request descriptions and commit messages are leads, not proof. The code on main is what users actually get.',
+                },
+                {
+                    n: 5, nodes: ['chrome', 'shots'], title: 'It retakes screenshots in a real browser',
+                    body: 'It drives Chrome (through Claude in Chrome) on a local dev server, signed in as demo accounts through a dev-only sign-in link, never a real account and never by typing a password. A screenshot is retaken only when its screen changed.',
+                    why: 'Demo accounts and fictional data keep real people’s data out of public screenshots. Retaking only changed screens keeps the review small.',
+                },
+                {
+                    n: 6, nodes: ['checks'], title: 'It runs the checks',
+                    body: 'Before it proposes anything, it runs the help-center tests, a navigation check and a screenshot check. In the week shown below, all 914 help-center tests passed.',
+                },
+                {
+                    n: 7, nodes: ['pr'], title: 'It opens one pull request',
+                    body: 'It opens one pull request, or adds to the one already open. The description has a preflight table, a triage table (what each merged change means for the help center) and questions for the reviewer.',
+                    why: 'One open help-center pull request at a time, so the reviewer always reads one place.',
+                },
+                {
+                    n: 8, nodes: ['review', 'live'], title: 'A person merges it, and the chat reads it',
+                    body: 'The run never merges and never publishes. Nothing goes live until a person reviews and merges the pull request. Then the help chat answers from the updated articles.',
+                    why: 'Agents do the work, code enforces the rules, a person approves: the same rule as the rest of my workflow.',
+                },
+            ],
+        },
+        journey: [
+            { label: 'The problem', text: 'The docs drift from the product. Each week, merged changes reword screens and add controls, and the articles fall behind. The help chat answers from those articles, so it would repeat what they say, even when they are out of date.' },
+            { label: 'The solution', text: 'A scheduled agent does the update work every week: it reads what merged, edits only what a user would notice, checks facts in the code, retakes changed screenshots on demo accounts, and asks for review in one pull request.' },
+            { label: 'When time runs out', text: 'Runs have a 4-hour hard limit, and one scheduled run did hit it and was stopped. The run writes text first and takes screenshots last, so a long week runs out of time on screenshots, not on text. Screenshots it could not take are marked as owed for the next run.' },
+            { label: 'One real week', text: 'The run shown on this page covered 3 merged pull requests. It edited 4 articles, retook 3 screenshots (one more is still owed), and all 914 help-center tests passed.' },
+            { label: 'The result', text: 'The help center stays in step with what shipped, so the chat answers from current articles. A person still approves every change.' },
+        ],
+        terms: {
+            title: 'In plain words',
+            items: [
+                ['Headless', 'Running with nobody at the keyboard. The agent can’t ask questions, so it writes them down for the reviewer.'],
+                ['launchd', 'The scheduler built into macOS. It starts the run each week.'],
+                ['Pull request', 'A proposed change that a person reviews before it goes live.'],
+                ['Feature flag', 'A switch that keeps unfinished work hidden from users.'],
+                ['Demo account', 'A test login with fictional data, used for screenshots instead of a real person’s account.'],
+            ],
+        },
+        weekly: {
+            terminal: {
+                src: 'weekly-run-terminal.mp4', poster: 'weekly-run-terminal-poster.webp', w: 1920, h: 1080, dark: true, badge: 'Replay of real logs',
+                name: 'Terminal replay of one weekly run',
+                caption: 'Real log lines from one weekly run, replayed: it starts the dev server, lists the week’s 3 merged changes, retakes three screenshots and runs the tests. Excerpted and sped up. Paths, numbers and other identifiers are covered by gray bars.',
+            },
+            pairs: {
+                title: 'Old screenshot, then the one the run retook',
+                label: 'Screenshot',
+                items: [
+                    {
+                        key: 'move-a-study', label: 'Move a study', w: 1920, h: 1080,
+                        before: 'weekly-pair-move-a-study-before.webp', after: 'weekly-pair-move-a-study-after.webp',
+                        beforeAlt: 'Before: a study’s Settings page. The Workspace section shows only the button “Move out to Northfield University”.',
+                        afterAlt: 'After, retaken: the same Settings page with a new “Move to another workspace” control, a workspace picker and a “Review move” button.',
+                        caption: 'A new “Move to another workspace” control shipped, so the run retook the Settings screenshot and updated its alt text.',
+                    },
+                    {
+                        key: 'edit-permissions', label: 'Edit permissions', w: 1920, h: 1080,
+                        before: 'weekly-pair-edit-permissions-before.webp', after: 'weekly-pair-edit-permissions-after.webp',
+                        beforeAlt: 'Before: the study protocol seen by a collaborator. The read-only note says “Edit IRB materials is turned off for you in this study, so this area is read-only.”',
+                        afterAlt: 'After, retaken: the same page. The note now says “IRB materials are turned off for you in this study.”',
+                        caption: 'The product reworded the read-only note, so the run retook the screenshot as the demo collaborator and quoted the new wording in the article.',
+                    },
+                    {
+                        key: 'transfer-ownership', label: 'Transfer ownership', w: 1920, h: 1080,
+                        before: 'weekly-pair-transfer-ownership-before.webp', after: 'weekly-pair-transfer-ownership-after.webp',
+                        beforeAlt: 'Before: the Ownership section of a study’s settings, ending “Only the owner can delete a study or transfer it.”',
+                        afterAlt: 'After, retaken: the Ownership section gained a sentence: “If the owner leaves the organization, its owners and admins can transfer it.”',
+                        caption: 'The Ownership text gained a sentence, so the run retook the Settings screenshot.',
+                    },
+                ],
+            },
+            diffs: {
+                label: 'Article',
+                badge: 'From the real pull request',
+                caption: 'A word-level diff of one article the run edited, “Per-collaborator edit permissions”, re-rendered from its pull request without file paths. Struck-through red text was removed; underlined green text was added.',
+                options: [
+                    { src: 'weekly-article-diff.webp', label: 'Edit permissions', w: 1920, h: 1080, alt: 'Article “Per-collaborator edit permissions”, section “What the Editor sees”, before and after. Removed: “permission,”, “Edit IRB”, “is”, “study, so this area is read-only.” Added: “area,”, “IRB”, “are”, “study.”' },
+                ],
+            },
+            pr: {
+                label: 'Pull request',
+                badge: 'Re-rendered',
+                caption: 'The run’s one pull request, waiting for a person: Open, waiting for review, not merged. Its preflight, the triage of the week’s merged changes, the screenshots and the checks (914 of 914 help-center tests). A clean re-render of the real description, with no numbers, branch, organization or repository names, and wording trimmed.',
+                options: [
+                    { src: 'weekly-pr-overview.webp', label: 'Overview', w: 1920, h: 1080, alt: 'Pull request “Help center: 2026-11-16 – 2026-11-23”, Open, waiting for review, not merged. Sections: Preflight (checkout clean, dev server up, all 7 demo accounts sign in, Chrome profiles ready), Triage of three merged changes and what each changed in the help center, Screenshots (three retaken, one still owed), Checks (help-center tests 914/914, support tests 191/191, nav check clean, capture lint exit 0), and a box “Waiting for a person to approve”.' },
+                ],
+            },
+        },
+        proof: ['This week: 3 merged pull requests covered', '4 articles edited', '3 screenshots retaken, 1 still owed', '914 of 914 help-center tests passed', 'Never auto-merged: a person merges'],
+    },
+    {
         id: 'agents',
         title: 'How I work with agents',
         role: 'My workflow',
@@ -547,7 +706,7 @@ export const sections = [
         ],
         diagram: {
             title: 'The loop: agents do the work, code enforces the rules, a person approves',
-            summary: 'Agents find bugs and log each as a finding. People decide Fix, Later or Remove. Fix agents work in parallel in separate copies of the code, test first. Automatic checks and a reviewer agent check each fix against its bug report and can send it back. A person approves. Every Sunday a docs agent rewrites the help center and opens one review request.',
+            summary: 'Agents find bugs and log each as a finding. People decide Fix, Later or Remove. Fix agents work in parallel in separate copies of the code, test first. Automatic checks and a reviewer agent check each fix against its bug report and can send it back. A person approves. Every week a docs agent updates the help center and opens one review request.',
             lanes: [
                 { id: 'a', label: 'Agents' },
                 { id: 'c', label: 'Code checks' },
@@ -560,7 +719,7 @@ export const sections = [
                 { id: 'checks', lane: 'c', row: 3, title: 'Automatic checks', lines: ['tests · lint · CI'] },
                 { id: 'review', lane: 'a', row: 4, title: 'Reviewer agent', lines: ['fix vs. bug report'] },
                 { id: 'approve', lane: 'p', row: 5, title: 'Approve', lines: ['a person signs off'] },
-                { id: 'docs', lane: 'a', row: 6, title: 'Docs agent', lines: ['every Sunday'] },
+                { id: 'docs', lane: 'a', row: 6, title: 'Docs agent', lines: ['every week'] },
             ],
             edges: [
                 { from: 'find', to: 'decide', label: '200+ findings', step: 2 },
@@ -589,7 +748,7 @@ export const sections = [
                     why: 'Agents need a check too.',
                 },
                 { n: 6, nodes: ['approve'], title: 'A person approves', body: 'Nothing ships until a person signs off.' },
-                { n: 7, nodes: ['docs'], title: 'Docs keep up', body: 'Every Sunday a docs agent rewrites the help center from the week’s changes and opens one review request for a person.' },
+                { n: 7, nodes: ['docs'], title: 'Docs keep up', body: 'Every week a docs agent updates the help center from the week’s changes and opens one review request for a person (part 7).' },
             ],
         },
         journey: [
@@ -600,7 +759,7 @@ export const sections = [
             { label: 'The result', text: 'About 50 commits a month in 2025, 394 in November 2026. Commits with tests went from 0% to 71%.' },
         ],
         proof: ['Reviewer sent back 7 of the first 16 fixes', '40 findings fixed in one batch', '200+ findings logged', 'A weekly docs agent, with a person approving'],
-    },
+    }
 ]
 
 // Monthly record, July 2025 to November 2026 (November counted through the 25th).
@@ -623,7 +782,7 @@ export const upgrades = [
     [13, 6, 'Unattended runs', 'Agents run on a schedule, checked by their output files, not exit codes.', 'Recurring work happens without me at the keyboard.'],
     [13, 19, 'Rules in code', 'A custom code-checker and CI checks enforce rules that agents can’t talk around.', 'Instructions can be ignored; a failing build can’t.'],
     [14, 24, 'Automatic redaction', 'Saved session logs are scrubbed of secrets by default before they sync.', 'Secrets never reach synced logs.'],
-    [15, 23, 'Weekly docs agent', 'A Sunday agent rewrites the help center from the week’s changes and opens one review request.', 'The docs stay true to the code, with a person still approving.'],
+    [15, 23, 'Weekly docs agent', 'A weekly agent updates the help center from the week’s changes and opens one review request.', 'The docs stay true to the code, with a person still approving.'],
     [16, 5, 'Fix agents and a reviewer', 'Parallel fix agents, an integrator, and a reviewer agent checking each fix.', 'The reviewer sent back 7 of 16 “done” fixes. Agents need a check.'],
 ]
 

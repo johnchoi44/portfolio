@@ -1,97 +1,115 @@
 WEBVTT
 
-00:00:00.200 --> 00:00:01.390
-I'm John Choi.
+00:00:00.200 --> 00:00:04.710
+I'm John Choi, one of the two engineers at Single Case Informatics.
 
-00:00:01.400 --> 00:00:06.670
-I direct AI agents to build software where mistakes cost money or trust.
+00:00:04.640 --> 00:00:06.960
+Here are the six features I led,
 
-00:00:06.680 --> 00:00:10.340
-SCI helps researchers study one person at a time.
+00:00:06.950 --> 00:00:09.000
+in the order a researcher uses them.
 
-00:00:11.200 --> 00:00:14.870
-Every data change meant rebuilding the poster by hand.
+00:00:12.270 --> 00:00:15.860
+First, Riley plans the study, starting from her proposal.
 
-00:00:16.200 --> 00:00:19.950
-In SCI, the AI drafts the poster from the study,
+00:00:17.220 --> 00:00:18.450
+She uploads it.
 
-00:00:19.960 --> 00:00:22.230
-graph and table included.
-
-00:00:22.240 --> 00:00:24.270
-One click restyles it.
-
-00:00:24.280 --> 00:00:26.150
-You edit it like a design tool,
-
-00:00:26.160 --> 00:00:27.420
-then export.
-
-00:00:28.210 --> 00:00:32.260
-Researchers retyped their study proposals into SCI by hand.
-
-00:00:33.200 --> 00:00:35.390
-Now they upload the proposal.
-
-00:00:35.400 --> 00:00:39.770
+00:00:18.420 --> 00:00:22.790
 AI fills in the key fields and flags every empty section,
 
-00:00:39.780 --> 00:00:43.180
-and the researcher checks and edits before saving.
+00:00:22.740 --> 00:00:25.760
+and Riley checks and edits them before saving.
 
-00:00:44.200 --> 00:00:47.890
-If two co-authors saved, the second save erased the first.
+00:00:28.200 --> 00:00:31.180
+Next, her co-author Jordan joins.
 
-00:00:49.200 --> 00:00:53.570
+00:00:31.110 --> 00:00:33.700
+The second save used to erase the first.
+
+00:00:34.210 --> 00:00:38.550
 I gave each document one referee that puts every edit in order.
 
-00:00:53.580 --> 00:00:59.100
+00:00:38.490 --> 00:00:43.800
 Graphs, tables, study details and posters now update live for everyone.
 
-00:01:01.200 --> 00:01:04.050
-Research figures have hundreds of settings.
+00:00:45.200 --> 00:00:48.300
+Then come the figures, with hundreds of settings.
 
-00:01:05.200 --> 00:01:07.390
-Instead, you type the change.
+00:00:49.200 --> 00:00:51.550
+Riley types the change instead.
 
-00:01:07.400 --> 00:01:10.590
+00:00:51.480 --> 00:00:54.350
 The AI picks from a fixed menu of actions,
 
-00:01:10.600 --> 00:01:13.060
+00:00:54.360 --> 00:00:56.870
 and Reject puts it back exactly.
 
-00:01:14.200 --> 00:01:16.970
+00:00:58.200 --> 00:01:01.600
 Tables and graphs have the same Ask AI.
 
-00:01:18.200 --> 00:01:21.600
-SCI needed a way to charge for seats and AI.
+00:01:02.210 --> 00:01:04.630
+After that, she needs a conference poster.
 
-00:01:23.200 --> 00:01:25.770
+00:01:04.570 --> 00:01:06.220
+No Canva required.
+
+00:01:07.250 --> 00:01:09.590
+The AI drafts it from her study,
+
+00:01:09.520 --> 00:01:11.550
+graph and table included.
+
+00:01:11.530 --> 00:01:13.540
+One click restyles it.
+
+00:01:13.530 --> 00:01:15.350
+She edits it like a design tool,
+
+00:01:15.280 --> 00:01:16.610
+then exports.
+
+00:01:18.200 --> 00:01:21.300
+Each editor she adds takes a seat on a plan.
+
+00:01:23.210 --> 00:01:25.630
 I took billing to production with Stripe.
 
-00:01:25.780 --> 00:01:29.860
+00:01:25.570 --> 00:01:28.960
 Choose a plan, pay, and get seats and AI credit.
 
-00:01:35.210 --> 00:01:39.280
-One confident wrong answer can cost a researcher's trust.
+00:01:33.250 --> 00:01:36.620
+Finally, when Riley gets stuck, she asks the help chat.
 
-00:01:40.200 --> 00:01:45.230
-The help chat answers only from our help articles and links its source.
+00:01:38.210 --> 00:01:42.390
+It answers only from our help articles and links its source.
 
-00:01:45.240 --> 00:01:48.070
+00:01:42.330 --> 00:01:44.730
 Money questions go to a person.
 
-00:01:48.080 --> 00:01:50.350
+00:01:44.670 --> 00:01:46.990
 I built the help center it reads from.
 
-00:01:52.200 --> 00:01:55.970
-Behind all six, I run AI agents in parallel.
+00:01:50.200 --> 00:01:54.080
+Every week, an AI agent runs on my computer and reads the
 
-00:01:55.980 --> 00:01:58.190
-A reviewer agent checks each fix,
+00:01:54.060 --> 00:01:55.900
+week's merged changes.
 
-00:01:58.200 --> 00:01:59.990
+00:01:57.200 --> 00:02:00.370
+It updates the help articles those changes affect.
+
+00:02:01.200 --> 00:02:04.760
+It retakes outdated screenshots in a real browser.
+
+00:02:05.200 --> 00:02:07.240
+Then it opens one pull request,
+
+00:02:07.250 --> 00:02:09.030
 and a person approves it.
 
-00:02:01.240 --> 00:02:03.130
+00:02:08.960 --> 00:02:11.920
+So the help chat always reads the right information.
+
+00:02:14.230 --> 00:02:16.380
 How I built each one is below.
