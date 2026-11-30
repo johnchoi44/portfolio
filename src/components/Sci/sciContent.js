@@ -430,7 +430,7 @@ export const sections = [
                 {
                     src: 'billing-stripe.mp4', poster: 'billing-stripe-poster.webp', w: 1600, h: 900,
                     name: 'Upgrading a demo organization from Free to Pro through Stripe Checkout',
-                    caption: 'A fictional demo organization upgrades from Free to Pro in Stripe’s test sandbox, with Stripe’s published test card, so no real money moves. Prices and amounts are hidden, and waits and card entry are sped up.',
+                    caption: 'A fictional demo organization upgrades from Free to Pro in Stripe’s test sandbox, with Stripe’s published test card, so no real money moves. Prices, amounts and plan limits are hidden, and waits and card entry are sped up.',
                     chapters: [
                         [0, 'Billing page: on Free'],
                         [4, 'Choose a plan'],
