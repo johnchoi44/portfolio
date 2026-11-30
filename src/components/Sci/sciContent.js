@@ -375,8 +375,8 @@ export const sections = [
         title: 'Billing with Stripe',
         role: 'I led it',
         summary: 'I integrated Stripe: plans, checkout, seats and AI credit.',
-        chapter: 'Share it and pay',
-        tocTitle: 'Share it and pay: billing with Stripe',
+        chapter: 'Share it · Pay for it',
+        tocTitle: 'Share it · Pay for it: billing with Stripe',
         proofLine: '86% of billing commits are mine, with 31 written design decisions. A real charge and refund were verified in production.',
         proofMore: 'A nightly mismatch report and a daily payment-message alert are in place.',
         decisions: [
@@ -386,7 +386,7 @@ export const sections = [
         ],
         lede: [
             'I integrated Stripe and built SCI’s billing system, which turned SCI from a free tool into a paid product. A researcher picks a plan, pays in Stripe Checkout, and comes back to an active subscription with editor seats and an AI budget.',
-            'Behind that, every share and every AI request must answer three questions: who may edit, who pays for their seat, and whose AI budget pays.',
+            'Sharing decides who may edit a study. Paying decides who covers that editor’s seat, and whose AI budget an AI request uses.',
         ],
         diagram: {
             title: 'Money in and access out meet only at the purchase records',
