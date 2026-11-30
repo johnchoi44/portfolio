@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ArchFlow from './ArchFlow.jsx'
 import RecordChart from './RecordChart.jsx'
@@ -27,10 +27,51 @@ const Arrow = ({ down = false }) => (
     </svg>
 )
 
-function ShowcaseVideo() {
+// Where each feature starts in the tour, taken from the narration's captions. Numbers match the parts below.
+const TOUR = [
+    { id: 'plan', label: 'Plan the study', t: 11.5 },
+    { id: 'coedit', label: 'Write it together', t: 26 },
+    { id: 'figures', label: 'Make the figures', t: 44.3 },
+    { id: 'poster', label: 'Present it', t: 65.9 },
+    { id: 'billing', label: 'Share it and pay', t: 82.9 },
+    { id: 'help', label: 'Get help', t: 95.9 },
+    { id: 'weekly', label: 'The weekly run', t: 114.4 },
+]
+
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+
+// One play button. On wide screens it sits under the headline on the video; on phones, on the video itself.
+// Only one of the two is ever displayed, so there is one play button for keyboards and screen readers too.
+function PlayPill({ length, onPlay, className }) {
+    return (
+        <button type="button" className={`${styles.playPill} ${className}`} onClick={onPlay}>
+            <span className={styles.playIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+            </span>
+            <span className={styles.playText}>Play the tour <span className={styles.playSub}>{clock(length)} · with sound</span></span>
+        </button>
+    )
+}
+
+const quietMedia = () => reducedMotion() || (typeof navigator !== 'undefined' && navigator.connection?.saveData)
+
+// The tour, with the headline on it. Before it starts, a silent 15-second loop of the product plays under one big play button, and there are
+// no player controls. Once it plays, scrolling it out of view moves it into a small corner player so it keeps going.
+// The chapters under it jump to a feature. When it ends, it hands the visitor to the parts below.
+function ShowcaseVideo({ onBuilt }) {
+    const slotRef = useRef(null)
     const videoRef = useRef(null)
+    const previewRef = useRef(null)
+    const endRef = useRef(null)
+    const dismissed = useRef(false)
     const [started, setStarted] = useState(false)
+    const [ended, setEnded] = useState(false)
+    const [mini, setMini] = useState(false)
+    const [previewReady, setPreviewReady] = useState(false)
+    const [now, setNow] = useState(0)
+    const [length, setLength] = useState(144)
     const [transcript, setTranscript] = useState(null)
+    const [showPreview] = useState(() => !quietMedia())
 
     useEffect(() => {
         let alive = true
@@ -41,43 +82,159 @@ function ShowcaseVideo() {
         return () => { alive = false }
     }, [])
 
-    const play = () => {
+    // In view: the preview loops and the player sits in the page. Out of view: the preview pauses, and a playing
+    // tour moves to the corner.
+    useEffect(() => {
+        const slot = slotRef.current
+        if (!slot || typeof IntersectionObserver === 'undefined') return undefined
+        const io = new IntersectionObserver(([e]) => {
+            const visible = e.intersectionRatio >= 0.35
+            const p = previewRef.current
+            if (p) { if (visible) p.play()?.catch(() => {}); else p.pause() }
+            const v = videoRef.current
+            if (visible) setMini(false)
+            else if (v && !v.paused && !v.ended && !dismissed.current) setMini(true)
+        }, { threshold: [0, 0.35] })
+        io.observe(slot)
+        return () => io.disconnect()
+    }, [])
+
+    const playFrom = (t) => {
         const v = videoRef.current
         if (!v) return
+        if (t != null) v.currentTime = t
+        setEnded(false)
         v.play()?.catch(() => {})
-        v.focus()
+        v.focus({ preventScroll: true })
+        // Bring the whole player into view for the first play, so the controls are not cut off.
+        const r = slotRef.current?.getBoundingClientRect()
+        if (!started && r && (r.top < 0 || r.bottom > window.innerHeight)) {
+            slotRef.current.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'center' })
+        }
     }
 
+    const onEnded = () => {
+        const hadFocus = slotRef.current?.contains(document.activeElement)
+        setEnded(true)
+        setMini(false)
+        if (hadFocus) requestAnimationFrame(() => endRef.current?.focus({ preventScroll: true }))
+    }
+
+    const closeMini = () => {
+        dismissed.current = true
+        videoRef.current?.pause()
+        setMini(false)
+    }
+
+    const backToVideo = () => {
+        setMini(false)
+        slotRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'center' })
+    }
+
+    const current = started ? TOUR.reduce((k, c, j) => (now >= c.t ? j : k), -1) : -1
+
     return (
-        <figure className={styles.video}>
-            <div className={styles.player}>
-                {/* Captions are burned into the video, so there is no caption track to switch on a second time.
-                    The same text is below as a transcript. */}
-                <video ref={videoRef} controls preload="metadata" playsInline poster={media('sci-showcase-poster.jpg')}
-                    width="1920" height="1080" onPlay={() => setStarted(true)}
-                    aria-label="SCI showcase video, narrated, with captions">
-                    <source src={media('sci-showcase.mp4')} type="video/mp4" />
-                    Your browser cannot play this video. The transcript is below.
-                </video>
-                {!started && (
-                    <button type="button" className={styles.playButton} onClick={play}>
-                        <span className={styles.playIcon} aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-                        </span>
-                        <span className={styles.playText}>Play the tour <span className={styles.playSub}>with sound</span></span>
-                    </button>
-                )}
+        <figure className={`${styles.video} ${started ? styles.isStarted : ''}`}>
+            {/* Before the tour starts, the headline sits on the silent preview (on phones, above it).
+                It stays in the page for screen readers after it fades out. */}
+            <header className={styles.intro}>
+                <Headline />
+                <p className={styles.heroCopy} style={{ '--i': 11 }}>One of two engineers on a workspace for researchers who study one person at a time.</p>
+                {!started && <PlayPill length={length} onPlay={() => playFrom()} className={styles.introPlay} />}
+            </header>
+            <div ref={slotRef} className={styles.playerSlot}>
+                <div className={`${styles.player} ${mini ? styles.mini : ''}`}>
+                    {/* Captions are burned into the video, so there is no caption track to switch on a second time.
+                        The same text is below as a transcript. */}
+                    <video ref={videoRef} controls={started && !ended} preload="metadata" playsInline poster={media('sci-showcase-poster-ui.jpg')}
+                        width="1920" height="1080" tabIndex={started ? 0 : -1}
+                        onPlay={() => { setStarted(true); setEnded(false); dismissed.current = false }}
+                        onEnded={onEnded}
+                        onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
+                        onLoadedMetadata={(e) => { if (Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration) }}
+                        aria-label="SCI tour video, narrated, with captions">
+                        <source src={media('sci-showcase.mp4')} type="video/mp4" />
+                        Your browser cannot play this video. The transcript is below.
+                    </video>
+                    {!started && showPreview && (
+                        <video ref={previewRef} className={`${styles.preview} ${previewReady ? styles.previewOn : ''}`}
+                            src={media('sci-showcase-preview.mp4')} muted autoPlay loop playsInline preload="auto"
+                            aria-hidden="true" tabIndex={-1} onPlaying={() => setPreviewReady(true)} />
+                    )}
+                    {!started && (
+                        <>
+                            {/* The whole poster plays the tour on click; the pill is the keyboard and screen-reader button. */}
+                            <div className={styles.cover} onClick={() => playFrom()} aria-hidden="true" />
+                            <PlayPill length={length} onPlay={() => playFrom()} className={styles.coverPlay} />
+                        </>
+                    )}
+                    {ended && (
+                        <div className={styles.endScreen}>
+                            <p className={styles.endTitle}>That’s the tour.</p>
+                            <p className={styles.endText}>Each feature has a part below: the problem, the design and the reasons behind it.</p>
+                            <div className={styles.endActions}>
+                                <button ref={endRef} type="button" className={styles.endPrimary} onClick={onBuilt}>
+                                    See how I built each part <Arrow down />
+                                </button>
+                                <button type="button" className={styles.endSecondary} onClick={() => playFrom(0)}>Watch again</button>
+                            </div>
+                        </div>
+                    )}
+                    {mini && (
+                        <div className={styles.miniBar}>
+                            <button type="button" className={styles.miniButton} onClick={backToVideo} aria-label="Back to the full-size video">
+                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                            </button>
+                            <button type="button" className={styles.miniButton} onClick={closeMini} aria-label="Stop the video and close the small player">
+                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
             <figcaption className={styles.videoCaption}>
-                <span>One study, start to finish, then the weekly help-center run. Recorded on demo data. Narrated, with captions.</span>
-                <details className={styles.transcript}>
-                    <summary>Read the transcript</summary>
-                    {transcript == null && <p>Loading…</p>}
-                    {transcript?.length === 0 && <p>The transcript could not be loaded.</p>}
-                    {transcript?.length > 0 && <p>{transcript.join(' ')}</p>}
-                </details>
+                <nav aria-label="Tour chapters">
+                    <ol className={styles.tour}>
+                        {TOUR.map((c, j) => (
+                            <li key={c.id}>
+                                <button type="button" aria-current={j === current ? 'true' : undefined} onClick={() => playFrom(c.t)}
+                                    aria-label={`${c.label}, starts at ${clock(c.t)}`}>
+                                    <span className={styles.tourNum} aria-hidden="true">{j + 1}</span>
+                                    {c.label}
+                                </button>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+                <div className={styles.captionRow}>
+                    <details className={styles.transcript}>
+                        <summary>Read the transcript</summary>
+                        {transcript == null && <p>Loading…</p>}
+                        {transcript?.length === 0 && <p>The transcript could not be loaded.</p>}
+                        {transcript?.length > 0 && <p>{transcript.join(' ')}</p>}
+                    </details>
+                    <a className={styles.builtLink} href="#/sci" onClick={(e) => { e.preventDefault(); onBuilt() }}>
+                        How I built it <Arrow down />
+                    </a>
+                </div>
             </figcaption>
         </figure>
+    )
+}
+
+// The headline arrives one word at a time, each sharpening out of a blur; "AI agents" settles into the accent colour.
+const HEADLINE = 'I led six features at SCI, mostly by directing AI agents.'
+function Headline() {
+    const words = HEADLINE.split(' ')
+    return (
+        <h1 className={styles.h1}>
+            {words.map((w, i) => (
+                <Fragment key={i}>
+                    <span className={`${styles.word} ${i >= words.length - 2 ? styles.wordAccent : ''}`} style={{ '--i': i }}>{w}</span>
+                    {i < words.length - 1 && ' '}
+                </Fragment>
+            ))}
+        </h1>
     )
 }
 
@@ -144,8 +301,6 @@ function ShotSwitcher({ shots, badge = 'Real screen' }) {
         </figure>
     )
 }
-
-const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 
 // Silent clips play by themselves one at a time: the one most in view, once at least half of it is on screen.
 const autoClips = new Map()
@@ -699,23 +854,12 @@ export default function SciPage() {
         <div className={styles.page}>
             <a className={styles.skip} href="#/sci" onClick={(e) => { e.preventDefault(); jumpTo('engineering-title') }}>Skip to the engineering</a>
             <nav className={styles.topbar} aria-label="Site">
-                <Link to="/" className={styles.back}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    John Choi
-                </Link>
-                <span className={styles.topNote}>AI Engineer · Single Case Informatics</span>
+                <Link to="/" className={styles.wordmark}>John Choi</Link>
+                <Link to="/" state={{ section: 'projects' }} className={styles.allWork}>All work</Link>
             </nav>
 
             <main>
-                <header className={styles.hero}>
-                    <h1 className={styles.h1}>One of two engineers at SCI. I led six features, mostly by directing AI agents.</h1>
-                    <p className={styles.heroCopy}>
-                        SCI (Single Case Informatics) is a workspace for researchers who study one person at a time.{' '}
-                        <strong>Watch the 2-minute tour, then see how I built it.</strong>
-                    </p>
-                </header>
-
-                <ShowcaseVideo />
+                <ShowcaseVideo onBuilt={() => jumpTo('engineering-title')} />
 
                 <AgentsSummary onMore={openAgents} />
 
