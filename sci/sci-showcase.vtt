@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.260 --> 00:00:06.160
+I'm John Choi, one of the two engineers at Single Case Informatics.
+
+00:00:06.160 --> 00:00:08.440
+Here are the six features I led,
+
+00:00:08.440 --> 00:00:10.930
+in the order a researcher uses them.
+
+00:00:12.320 --> 00:00:16.130
+First, Riley plans the study, starting from her proposal.
+
+00:00:17.390 --> 00:00:18.700
+She uploads it.
+
+00:00:18.750 --> 00:00:22.860
+AI fills in the key fields and flags every empty section,
+
+00:00:22.860 --> 00:00:25.730
+and Riley checks and edits them before saving.
+
+00:00:26.760 --> 00:00:30.640
+Next, her co-author Jordan opens the same study plan.
+
+00:00:31.890 --> 00:00:36.200
+Each document has one referee that puts every edit in order.
+
+00:00:36.210 --> 00:00:39.720
+Jordan's words appear on Riley's screen as he types,
+
+00:00:39.730 --> 00:00:43.560
+and graphs, tables and posters work the same way.
+
+00:00:44.790 --> 00:00:49.430
+Then come the figures, with hundreds of settings buried in menus.
+
+00:00:50.260 --> 00:00:53.080
+Instead of hunting for the right one,
+
+00:00:53.080 --> 00:00:55.700
+Riley just asks the AI Editor.
+
+00:00:55.700 --> 00:00:58.520
+It picks from a fixed menu of actions,
+
+00:00:58.520 --> 00:01:01.050
+and Reject puts it back exactly.
+
+00:01:01.830 --> 00:01:05.210
+Tables and graphs have the same AI Editor.
+
+00:01:06.370 --> 00:01:10.470
+After that, she makes her conference poster right inside SCI.
+
+00:01:11.290 --> 00:01:13.720
+The AI drafts it from her study.
+
+00:01:13.720 --> 00:01:16.600
+She doesn't need Canva or PowerPoint,
+
+00:01:16.600 --> 00:01:19.100
+because I added the tools she knows from them:
+
+00:01:19.100 --> 00:01:22.320
+groups, layers, rotation and crop.
+
+00:01:23.250 --> 00:01:27.470
+Each editor she adds takes a seat on a plan.
+
+00:01:28.330 --> 00:01:31.280
+I took billing to production with Stripe.
+
+00:01:31.280 --> 00:01:35.190
+Choose a plan, pay, and get seats and AI credit.
+
+00:01:36.350 --> 00:01:40.540
+Finally, when Riley gets stuck, she asks the help chat.
+
+00:01:41.380 --> 00:01:45.850
+It answers only from our help articles and links its source.
+
+00:01:45.860 --> 00:01:49.320
+If it can't help, it points you to our team.
+
+00:01:49.320 --> 00:01:53.310
+I built the help center, and it covers every major feature.
+
+00:01:54.860 --> 00:01:59.150
+Every week, an AI agent runs on my computer and reads the
+
+00:01:59.150 --> 00:02:00.810
+week's merged changes.
+
+00:02:01.750 --> 00:02:04.640
+It updates the help articles those changes affect.
+
+00:02:06.280 --> 00:02:09.700
+It retakes outdated screenshots in a real browser.
+
+00:02:10.830 --> 00:02:13.620
+Then it opens one pull request,
+
+00:02:13.620 --> 00:02:15.540
+and a person approves it.
+
+00:02:15.550 --> 00:02:18.850
+So the help chat always reads the right information.
+
+00:02:20.300 --> 00:02:23.270
+How I built each one is below.
