@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ArchFlow from './ArchFlow.jsx'
 import RecordChart from './RecordChart.jsx'
-import { media, quotes, record, sections, upgrades } from './sciContent'
+import { media, record, sections, upgrades } from './sciContent'
 import styles from './SciPage.module.css'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -159,7 +159,7 @@ function arbitrate() {
 // unless the visitor prefers reduced motion: then nothing moves until they press play. Native controls stay
 // available for pausing and seeking, and a clip the visitor starts keeps playing. The poster image is fetched
 // only when the clip is near the screen.
-function Clip({ clip, loop = true, onEnded, onProgress }) {
+function Clip({ clip, loop = true, oneWindow = false, onEnded, onProgress }) {
     const ref = useRef(null)
     const frameRef = useRef(null)
     const captionId = useId()
@@ -240,7 +240,7 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
 
     return (
         <figure className={styles.clip}>
-            <div ref={frameRef} className={`${styles.frame} ${styles.clipFrame} ${clip.dark ? styles.frameDark : ''} ${clip.split ? styles.clipSplit : ''}`} style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
+            <div ref={frameRef} className={`${styles.frame} ${styles.clipFrame} ${clip.dark ? styles.frameDark : ''} ${clip.split ? (oneWindow ? styles.clipOne : styles.clipSplit) : ''}`} style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
                 {/* Before the video in the DOM so Tab reaches Play first; it is positioned over the frame. */}
                 {!started && (still || blocked || idle) && (
                     <button type="button" className={styles.clipPlay} onClick={() => play()}>
@@ -274,7 +274,7 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
 
 // Tabs (WAI-ARIA tabs pattern) over a set of clips. While clips play by themselves, each one hands over to the
 // next when it ends; once the visitor picks a tab, that clip loops instead.
-function ClipTabs({ set, id }) {
+function ClipTabs({ set, id, oneWindow }) {
     const n = set.items.length
     const [i, setI] = useState(0)
     const [progress, setProgress] = useState(0)
@@ -315,26 +315,29 @@ function ClipTabs({ set, id }) {
                 ))}
             </div>
             <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${i}`}>
-                <Clip key={clip.src} clip={clip} loop={!handOver} onEnded={next} onProgress={setProgress} />
+                <Clip key={clip.src} clip={clip} loop={!handOver} oneWindow={oneWindow} onEnded={next} onProgress={setProgress} />
             </div>
         </div>
     )
 }
 
-function Clips({ set, id }) {
+// `demo` is the version shown beside the diagram while a part is closed: the first clip only (or the tabs), and for
+// two-window recordings just the left window, so it stays readable in a narrow column.
+function Clips({ set, id, demo = false }) {
     const [main, ...rest] = set.items
     // Two-window recordings are very wide and use the full column; ordinary 16:9 clips are kept narrower.
     const wide = main.w / main.h > 2
+    const oneWindow = demo && wide
     return (
         <div className={styles.clipBlock}>
             <h3 className={styles.subhead}>{set.title}</h3>
-            {set.intro && <p className={`${styles.subLede} ${set.introNarrow ? styles.wideOnly : ''}`}>{set.intro}</p>}
-            {set.introNarrow && <p className={`${styles.subLede} ${styles.narrowOnly}`}>{set.introNarrow}</p>}
-            <div className={wide ? undefined : styles.visual}>
-                {set.type === 'tabs' ? <ClipTabs set={set} id={`${id}-clips`} /> : <Clip clip={main} />}
+            {set.intro && !oneWindow && <p className={`${styles.subLede} ${set.introNarrow ? styles.wideOnly : ''}`}>{set.intro}</p>}
+            {set.introNarrow && <p className={`${styles.subLede} ${oneWindow ? '' : styles.narrowOnly}`}>{set.introNarrow}</p>}
+            <div className={wide || demo ? undefined : styles.visual}>
+                {set.type === 'tabs' ? <ClipTabs set={set} id={`${id}-clips`} oneWindow={oneWindow} /> : <Clip clip={main} />}
             </div>
-            {set.type !== 'tabs' && rest.length > 0 && <div className={styles.clipPair}>{rest.map((c) => <Clip key={c.src} clip={c} />)}</div>}
-            {set.note && <p className={styles.clipNote}>{set.note}</p>}
+            {set.type !== 'tabs' && !demo && rest.length > 0 && <div className={styles.clipPair}>{rest.map((c) => <Clip key={c.src} clip={c} />)}</div>}
+            {!demo && set.note && <p className={styles.clipNote}>{set.note}</p>}
         </div>
     )
 }
@@ -398,6 +401,22 @@ function Upgrades() {
     )
 }
 
+// One merged batch from the loop.
+function BatchShot() {
+    return (
+        <figure className={styles.shot}>
+            <div className={`${styles.frame} ${styles.frameDark}`}>
+                <img src={media('agents-batch.webp')} width="1300" height="603" loading="lazy" decoding="async"
+                    alt="A merged pull request titled “Fix 40 triaged findings + 5 live-check follow-ups”: 55 commits, 211 files changed. Names and details are masked." />
+            </div>
+            <figcaption className={styles.shotCaption}>
+                <span className={styles.real}>Real screen</span>
+                One batch from the loop: 40 findings plus 5 follow-ups, fixed by parallel agents and merged as 55 commits. Details are masked.
+            </figcaption>
+        </figure>
+    )
+}
+
 function AgentsScreens() {
     return (
         <div className={styles.agentScreens}>
@@ -414,32 +433,7 @@ function AgentsScreens() {
                     then a reviewer agent checks their verdicts. Each comes back “Still reproduces: Yes · Reviewer: Agrees”. Details are blurred.
                 </figcaption>
             </figure>
-            <figure className={styles.shot}>
-                <div className={`${styles.frame} ${styles.frameDark}`}>
-                    <img src={media('agents-batch.webp')} width="1300" height="603" loading="lazy" decoding="async"
-                        alt="A merged pull request titled “Fix 40 triaged findings + 5 live-check follow-ups”: 55 commits, 211 files changed. Names and details are masked." />
-                </div>
-                <figcaption className={styles.shotCaption}>
-                    <span className={styles.real}>Real screen</span>
-                    One batch from the loop: 40 findings plus 5 follow-ups, fixed by parallel agents and merged as 55 commits. Details are masked.
-                </figcaption>
-            </figure>
-        </div>
-    )
-}
-
-function Quotes() {
-    return (
-        <div className={styles.quotesBlock}>
-            <h3 className={styles.subhead}>What directing agents sounds like</h3>
-            <ul className={styles.quotes}>
-                {quotes.map((q) => (
-                    <li key={q.when}>
-                        <blockquote><p>“{q.text}”</p></blockquote>
-                        <p className={styles.quoteWhen}>{q.when}</p>
-                    </li>
-                ))}
-            </ul>
+            <BatchShot />
         </div>
     )
 }
@@ -493,6 +487,17 @@ function Compare({ pairs }) {
 
 const RUN_NOTE = 'From the run of November 30, 2026, for the weeks of November 16 and 23. Nothing here is invented; identifiers are hidden.'
 
+// Closed, the weekly part shows one thing from the run: a screenshot it retook.
+function WeeklyOne({ w }) {
+    return (
+        <div className={styles.weeklyBlock}>
+            <h3 className={styles.subhead}>One real run: a screenshot it retook</h3>
+            <p className={styles.subLede}>{RUN_NOTE}</p>
+            <Compare pairs={w.pairs} />
+        </div>
+    )
+}
+
 function WeeklyVisuals({ w }) {
     return (
         <div className={styles.weeklyBlock}>
@@ -522,53 +527,45 @@ function WeeklyVisuals({ w }) {
 
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 
+function Record() {
+    return (
+        <div className={styles.recordBlock}>
+            <h3 className={styles.subhead}>The record</h3>
+            <RecordChart />
+        </div>
+    )
+}
+
+// The demo shown beside the architecture diagram while a part is closed: one clip, screenshot or chart.
+function Demo({ s }) {
+    if (s.id === 'agents') return <Record />
+    if (s.weekly) return <WeeklyOne w={s.weekly} />
+    if (s.clips) return <Clips set={s.clips} id={s.id} demo />
+    if (s.shots) return <ShotSwitcher shots={s.shots} />
+    return null
+}
+
 // The full screenshots and clips for a part. They open with "More detail".
 function Visuals({ s }) {
-    if (s.id === 'agents') {
-        return (
-            <>
-                <div className={styles.recordBlock}>
-                    <h3 className={styles.subhead}>The record</h3>
-                    <RecordChart />
-                </div>
-                <Upgrades />
-            </>
-        )
-    }
+    if (s.id === 'agents') return <><Record /><Upgrades /></>
     if (s.weekly) return <WeeklyVisuals w={s.weekly} />
     if (s.clips) return <Clips set={s.clips} id={s.id} />
     if (s.shots) return <div className={s.shots.options[0].w / s.shots.options[0].h > 2 ? undefined : styles.visual}><ShotSwitcher shots={s.shots} /></div>
     return null
 }
 
-// The one proof image a part keeps on screen while its detail is closed. Pressing it opens the detail.
-const PROOF = {
-    plan: { src: 'plan-filled.webp', text: 'See the study it pre-filled' },
-    poster: { src: 'poster-forest.webp', text: 'See one poster in three color schemes' },
-    weekly: { src: 'weekly-pair-move-a-study-after.webp', text: 'See one real run' },
-    agents: { src: 'agents-batch.webp', text: 'See the record and one batch of fixes' },
-}
-function proofOf(s) {
-    if (PROOF[s.id]) return { ...PROOF[s.id], clip: false }
-    return { src: s.clips.items[0].poster, text: s.clips.title, clip: true }
-}
-
-// A part fits on about one screen: the lede, the diagram with three decisions, and one proof.
-// "More detail" opens every step, the screenshots and clips, the journey and the rest.
+// Closed, a part shows the problem, the solution, the architecture diagram and one demo.
+// "More detail" opens every step beside the diagram, all the screenshots and clips, the journey and the rest.
 function Part({ s, index, open, onToggle, goTo }) {
     const isAgents = s.id === 'agents'
     const detailId = `${s.id}-detail`
     const steps = s.diagram.steps.length
-    const proof = proofOf(s)
-    const detailRef = useRef(null)
-    const showVisuals = useRef(false)
-    // Opening from the proof image goes straight to the screenshots and clips.
-    useEffect(() => {
-        if (!open || !showVisuals.current) return
-        showVisuals.current = false
-        detailRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' })
-        detailRef.current?.focus({ preventScroll: true })
-    }, [open])
+    const more = (
+        <button type="button" className={styles.moreButton} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
+            {open ? 'Less detail' : `More detail: all ${COUNT[steps] || steps} steps and the journey`}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+    )
     return (
         <section id={s.id} className={styles.part} aria-labelledby={`${s.id}-title`}>
             <header className={styles.partHead}>
@@ -582,42 +579,40 @@ function Part({ s, index, open, onToggle, goTo }) {
                     <p className={styles.role}>{s.role}</p>
                 </div>
                 <div className={styles.lede}>
-                    {s.lede.map((p) => <p key={p}>{p}</p>)}
-                    <p className={styles.proofLine}>{s.proofLine}</p>
-                    {s.why && (
-                        <div className={styles.partWhy}>
-                            <h3 className={styles.partWhyLabel}>The decision that mattered</h3>
-                            <p>{s.why}</p>
-                        </div>
-                    )}
+                    <h3 className={styles.ledeLabel}>The problem</h3>
+                    <p>{s.problem}</p>
+                    <h3 className={styles.ledeLabel}>The solution</h3>
+                    {s.solution.map((p) => <p key={p}>{p}</p>)}
                 </div>
             </header>
 
             {s.link && <CrossLink link={s.link} goTo={goTo} />}
 
-            <div className={styles.howBlock}>
-                <ArchFlow diagram={s.diagram} sectionId={s.id} decisions={s.decisions} open={open}>
-                    <div className={styles.moreRow}>
-                        {!open && (
-                            <button type="button" className={styles.proofThumb} onClick={() => { showVisuals.current = true; onToggle() }}>
-                                <span className={styles.proofImage}>
-                                    <img src={media(proof.src)} alt="" width="168" height="105" loading="lazy" decoding="async" />
-                                    {proof.clip && <span className={styles.proofPlay} aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>}
-                                </span>
-                                <span className={styles.proofText}><span className={styles.real}>{proof.clip ? 'Real screen · clip' : 'Real screen'}</span>{proof.text}</span>
-                            </button>
-                        )}
-                        <button type="button" className={styles.moreButton} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
-                            {open ? 'Less detail' : `More detail: all ${COUNT[steps] || steps} steps and the journey`}
-                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                        </button>
+            {open ? (
+                <div className={styles.howBlock}>
+                    <ArchFlow diagram={s.diagram} sectionId={s.id} open>
+                        <div className={styles.moreRow}>{more}</div>
+                    </ArchFlow>
+                </div>
+            ) : (
+                <>
+                    <div className={`${styles.showRow} ${s.diagram.width ? styles.showRowWide : ''}`}>
+                        <ArchFlow diagram={s.diagram} sectionId={s.id} />
+                        <div className={styles.demo}><Demo s={s} /></div>
                     </div>
-                </ArchFlow>
-            </div>
+                    <div className={styles.moreRowClosed}>{more}</div>
+                </>
+            )}
 
-            <div id={detailId} ref={detailRef} tabIndex={-1} className={styles.detail} hidden={!open}>
+            <div id={detailId} className={styles.detail} hidden={!open}>
                 {open && (
                     <>
+                        {s.why && (
+                            <div className={styles.partWhy}>
+                                <h3 className={styles.partWhyLabel}>The decision that mattered</h3>
+                                <p>{s.why}</p>
+                            </div>
+                        )}
                         <Visuals s={s} />
                         <Journey beats={s.journey} id={s.id} />
 
@@ -649,7 +644,6 @@ function Part({ s, index, open, onToggle, goTo }) {
 
                         {s.proofMore && <p className={styles.alsoLine}>{s.proofMore}</p>}
                         {isAgents && <AgentsScreens />}
-                        {isAgents && <Quotes />}
 
                         <button type="button" className={`${styles.moreButton} ${styles.lessButton}`} onClick={() => { onToggle(); jumpTo(s.id, true) }}>
                             Less detail
@@ -730,22 +724,6 @@ export default function SciPage() {
                 <div className={styles.engineering}>
                     {sections.map((s, i) => <Part key={s.id} s={s} index={i} open={openParts.has(s.id)} onToggle={() => toggle(s.id)} goTo={goTo} />)}
                 </div>
-
-                <section className={styles.close} aria-labelledby="close-title">
-                    <p className={styles.closeBy}>John Choi · AI Engineer</p>
-                    <h2 id="close-title" className={styles.closeTitle}>Let’s talk about building with AI agents on your team.</h2>
-                    <p className={styles.closeText}>Bring the system you’d hand me first, and I’ll walk you through how I’d build and check it.</p>
-                    <div className={styles.closeActions}>
-                        <a className={styles.primary} href="mailto:psuybc5222@gmail.com">Email me</a>
-                        <a className={styles.secondary} href="https://www.linkedin.com/in/choi-yongjun/" target="_blank" rel="noopener noreferrer">LinkedIn<span className={styles.srOnly}> (opens in a new tab)</span></a>
-                        <Link className={styles.secondary} to="/">Back to the main portfolio</Link>
-                    </div>
-                    <p className={styles.sources}>
-                        Numbers come from SCI’s git history and design documents, as of November 25, 2026. Commit counts are mine.
-                        Recordings and screenshots come from local runs with demo accounts and fictional data; some details are masked or blurred, and clips are silent and sped up where noted.
-                        Diagrams are drawn for this page; they are not recordings.
-                    </p>
-                </section>
             </main>
         </div>
     )

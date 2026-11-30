@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { record, upgrades } from './sciContent'
 import styles from './RecordChart.module.css'
 
-// Two panels on one shared month axis (never a dual axis): commits per month (bars)
-// and share of commits that include tests (line). Numbered dots under the axis mark
-// workflow upgrades, listed in full below the chart. The data table is the text equivalent.
+// Commits per month as bars. Numbered dots under the axis mark the workflow upgrades,
+// listed in full under "More detail". The data table is the text equivalent.
 
 const n = record.commits.length
-const pct = record.withTests.map((w, i) => Math.round((100 * w) / record.commits[i]))
 
 function useWidth(ref) {
     const [w, setW] = useState(720)
@@ -37,10 +35,8 @@ export default function RecordChart() {
     const fs = narrow ? 10.5 : 11.5
 
     const bTop = 34
-    const bH = narrow ? 150 : 190
-    const tTop = bTop + bH + 62
-    const tH = narrow ? 80 : 96
-    const axisY = tTop + tH + 18
+    const bH = narrow ? 170 : 210
+    const axisY = bTop + bH + 18
     const laneY = axisY + 26
     const r = narrow ? 8.5 : 10
     const rows = []
@@ -54,9 +50,7 @@ export default function RecordChart() {
     const H = laneY + rows.length * (2 * r + 5) + 6
 
     const yB = (v) => bTop + bH - (v / 400) * bH
-    const yT = (v) => tTop + tH - (v / 100) * tH
     const barW = Math.max(4, Math.min(26, step * 0.62))
-    const line = pct.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${yT(v)}`).join(' ')
 
     const onMove = (ev) => {
         const rect = ev.currentTarget.getBoundingClientRect()
@@ -69,19 +63,18 @@ export default function RecordChart() {
         left: `${(x(hover) / W) * 100}%`,
         month: record.months[hover],
         commits: record.commits[hover],
-        tests: pct[hover],
         partial: hover === n - 1,
     }
 
     return (
         <figure className={styles.figure}>
             <figcaption className={styles.caption}>
-                My commits per month, and the share that include tests, July 2025 to November 2026.
+                My commits per month, July 2025 to November 2026.
                 November 2026 counts commits through the 25th.
             </figcaption>
             <div className={styles.plot} ref={wrapRef}>
                 <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" className={styles.svg}
-                    aria-label="Commits per month rose from about 50 in late 2025 to 394 in November 2026. The share of commits with tests went from 0% before June 2026 to 71% in November 2026. Full numbers are in the table below."
+                    aria-label="Commits per month rose from about 50 in late 2025 to 394 in November 2026. Full numbers are in the table below."
                     onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
                     <text className={styles.panelTitle} x={L} y={16}>{narrow ? 'Commits per month' : 'Commits per month: about 50 in 2025, 394 in November 2026'}</text>
                     {[0, 100, 200, 300, 400].map((t) => (
@@ -100,19 +93,6 @@ export default function RecordChart() {
                     })}
                     <text className={styles.direct} x={x(n - 1)} y={yB(record.commits[n - 1]) - 6} textAnchor="middle" fontSize={fs}>394</text>
                     <text className={styles.direct} x={x(2.5)} y={yB(73) - 8} textAnchor="middle" fontSize={fs}>~50</text>
-
-                    <text className={styles.panelTitle} x={L} y={tTop - 18}>{narrow ? 'Share of commits with tests' : 'Share of commits with tests: 0% before June 2026, 71% in November'}</text>
-                    {[0, 50, 100].map((t) => (
-                        <g key={t}>
-                            <line className={styles.grid} x1={L} x2={W - R} y1={yT(t)} y2={yT(t)} />
-                            <text className={styles.tick} x={L - 6} y={yT(t) + 4} textAnchor="end" fontSize={fs}>{t}%</text>
-                        </g>
-                    ))}
-                    <path d={line} className={styles.line} />
-                    {pct.map((v, i) => (
-                        <circle key={i} cx={x(i)} cy={yT(v)} r={i === hover ? 5 : 3.5} className={styles.dot} />
-                    ))}
-                    <text className={styles.direct} x={x(n - 1) - 8} y={yT(71) - 9} textAnchor="end" fontSize={fs}>71%</text>
 
                     {record.short.map((m, i) => ((narrow && i % 2) ? null : (
                         <text key={i} className={styles.tick} x={x(i)} y={axisY} textAnchor="middle" fontSize={fs}>
@@ -133,22 +113,21 @@ export default function RecordChart() {
                     <div className={styles.tip} style={{ left: tip.left }} aria-hidden="true">
                         <strong>{tip.month}{tip.partial ? ' (to the 25th)' : ''}</strong>
                         <span><i className={styles.keyBar} />{tip.commits} commits</span>
-                        <span><i className={styles.keyLine} />{tip.tests}% with tests</span>
                     </div>
                 )}
             </div>
-            <p className={styles.note}>Numbered dots mark the twelve workflow upgrades listed below. Point at a month for its numbers, or open the table.</p>
+            <p className={styles.note}>Numbered dots mark the twelve workflow upgrades, listed under “More detail”. Point at a month for its number, or open the table.</p>
             <details className={styles.details}>
                 <summary>Show the numbers as a table</summary>
                 <div className={styles.tableWrap}>
                     <table className={styles.table}>
-                        <caption>Monthly record, July 2025 to November 2026 (November counted through the 25th)</caption>
+                        <caption>Commits per month, July 2025 to November 2026 (November counted through the 25th)</caption>
                         <thead>
-                            <tr><th scope="col">Month</th><th scope="col">Commits</th><th scope="col">With tests</th><th scope="col">Share with tests</th></tr>
+                            <tr><th scope="col">Month</th><th scope="col">Commits</th></tr>
                         </thead>
                         <tbody>
                             {record.months.map((m, i) => (
-                                <tr key={m}><th scope="row">{m}</th><td>{record.commits[i]}</td><td>{record.withTests[i]}</td><td>{pct[i]}%</td></tr>
+                                <tr key={m}><th scope="row">{m}</th><td>{record.commits[i]}</td></tr>
                             ))}
                         </tbody>
                     </table>

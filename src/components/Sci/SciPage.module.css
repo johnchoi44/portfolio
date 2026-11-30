@@ -107,7 +107,7 @@
 .tocSub { font-size: 14px; color: var(--sci-muted); line-height: 1.45; }
 
 /* Part */
-.engineering { max-width: 1200px; margin: clamp(8px, 2vw, 24px) auto 0; padding: 0 var(--gutter); }
+.engineering { max-width: 1200px; margin: clamp(8px, 2vw, 24px) auto 0; padding: 0 var(--gutter) clamp(72px, 10vw, 128px); }
 .part { padding-top: clamp(64px, 9vw, 112px); scroll-margin-top: 8px; }
 .partHead { display: grid; grid-template-columns: auto minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px 32px; align-items: start; padding-top: 28px; border-top: 1px solid var(--sci-line); }
 .partNum { font-family: "Outfit", sans-serif; font-size: clamp(48px, 6vw, 76px); font-weight: 400; line-height: .85; color: var(--sci-accent); font-variant-numeric: tabular-nums; min-width: 1ch; }
@@ -117,28 +117,28 @@
 .chapter { display: block; font-size: 19px; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--sci-accent-text); margin-bottom: 6px; }
 .role { margin-top: 12px; display: inline-block; font-size: 13.5px; color: var(--sci-ink); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--sci-node-line); background: var(--sci-badge); }
 .lede { color: var(--sci-body); max-width: 60ch; }
-.lede > p + p { margin-top: 12px; }
-.lede > p:first-child { color: var(--sci-ink); font-size: 19px; line-height: 1.55; }
-.lede > .proofLine { font-size: 16px; color: var(--sci-ink); }
-.partWhy { margin-top: 20px; padding: 16px 18px; background: var(--sci-why); border: 1px solid var(--sci-why-line); border-radius: 12px; }
+.lede > p { color: var(--sci-ink); }
+.lede > p + p { margin-top: 10px; }
+/* The lede is two labelled halves: the problem, then the solution. */
+.ledeLabel { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--sci-accent-text); margin: 0 0 4px; }
+.lede > p + .ledeLabel { margin-top: 18px; }
+.partWhy { margin-top: clamp(32px, 5vw, 48px); max-width: 72ch; padding: 16px 18px; background: var(--sci-why); border: 1px solid var(--sci-why-line); border-radius: 12px; }
 .partWhyLabel { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--sci-accent-text); margin: 0 0 6px; }
 .partWhy p { color: var(--sci-ink); font-size: 16px; line-height: 1.6; }
 .subhead { font-size: 22px; font-weight: 500; letter-spacing: -.015em; margin: 0 0 20px; }
 .subLede { color: var(--sci-muted); margin: -10px 0 20px; font-size: 15px; }
-.howBlock, .journeyBlock, .recordBlock, .upgradesBlock, .quotesBlock { margin-top: clamp(40px, 6vw, 64px); }
+.howBlock, .journeyBlock, .recordBlock, .upgradesBlock { margin-top: clamp(40px, 6vw, 64px); }
 /* 16:9 screenshots and clips are kept to a width that leaves the part about one screen tall. */
 .visual { max-width: 860px; }
 
 /* More detail */
-.moreRow { margin: 18px 0 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
-/* The one proof image a part shows while closed; pressing it opens the screenshots and clips. */
-.proofThumb { display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 8px 16px 8px 8px; border-radius: 14px; border: 1px solid var(--sci-line); background: var(--sci-panel); color: var(--sci-ink); text-align: left; cursor: pointer; transition: border-color 160ms; }
-.proofThumb:hover { border-color: var(--sci-muted); }
-.proofImage { position: relative; flex: 0 0 auto; width: 168px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #f4f6f9; }
-.proofImage img { width: 100%; height: 100% !important; object-fit: cover; object-position: left top; }
-.proofPlay { position: absolute; left: 8px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sci-accent); color: var(--sci-on-accent); padding-left: 2px; }
-.proofText { display: grid; gap: 6px; justify-items: start; font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 500; line-height: 1.3; min-width: 0; }
-.proofText .real { margin: 0; font-family: "Roboto", sans-serif; font-weight: 400; }
+/* Closed: the architecture diagram beside one demo. */
+.showRow { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 3.4vw, 44px); align-items: start; }
+.showRowWide { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.demo { min-width: 0; }
+.showRow .demo > *, .showRow .demo .shot { margin-top: 0; }
+.moreRow { margin: 18px 0 0 16px; }
+.moreRowClosed { margin-top: 28px; }
 .moreButton { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--sci-accent); background: transparent; color: var(--sci-accent-text); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 160ms; }
 .moreButton:hover { background: var(--sci-step-on); }
 .lessButton { margin: 40px 0 0; }
@@ -211,6 +211,9 @@
 .clipBlock { margin-top: clamp(40px, 6vw, 64px); }
 .clipBlock .subLede { margin-top: -8px; max-width: 70ch; }
 .narrowOnly { display: none; }
+/* One window of a two-window recording, at any width: used beside the diagram while a part is closed. */
+.clipOne { aspect-ratio: 960 / 624 !important; }
+.clipFrame.clipOne video { object-fit: cover; object-position: left center; }
 .clip { margin: 0; }
 .clipFrame { position: relative; }
 .clipFrame video { height: 100%; object-fit: contain; }
@@ -246,27 +249,10 @@
 .upDate { font-size: 13px; color: var(--sci-muted); margin-left: 6px; white-space: nowrap; }
 .upgrades li p:last-child { font-size: 15px; color: var(--sci-body); }
 .upWhy { color: var(--sci-muted); }
-.quotes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
-.quotes li { padding: 20px 22px; border-radius: 16px; background: var(--sci-panel); border: 1px solid var(--sci-line); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-.quotes blockquote { margin: 0; }
-.quotes blockquote p { font-family: "Outfit", sans-serif; font-size: 18px; line-height: 1.45; color: var(--sci-ink); }
-.quoteWhen { font-size: 13.5px; color: var(--sci-muted); }
-
-/* Close */
-.close { max-width: 1200px; margin: clamp(96px, 14vw, 180px) auto 0; padding: 56px var(--gutter) 80px; border-top: 1px solid var(--sci-line); }
-.closeBy { color: var(--sci-muted); font-size: 15px; }
-.closeTitle { font-size: clamp(34px, 5.4vw, 64px); font-weight: 500; letter-spacing: -.035em; line-height: 1.04; margin: 14px 0 0; max-width: 18ch; }
-.closeText { margin-top: 18px; color: var(--sci-body); max-width: 52ch; font-size: 18px; }
-.closeActions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
-.primary, .secondary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; text-decoration: none; font-family: "Outfit", sans-serif; font-weight: 500; font-size: 16px; transition: background-color 180ms, border-color 180ms, color 180ms; }
-.primary { background: var(--sci-accent); color: var(--sci-on-accent) !important; border: 1px solid var(--sci-accent); }
-.primary:hover { background: var(--sci-accent-text); }
-.secondary { border: 1px solid var(--sci-line); color: var(--sci-ink); }
-.secondary:hover { border-color: var(--sci-muted); }
-.sources { margin-top: 48px; font-size: 13.5px; color: var(--sci-muted); max-width: 80ch; }
 
 @media (max-width: 1079px) {
     .moreRow { margin-left: 4px; }
+    .showRow, .showRowWide { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1000px) {
     .journey { grid-template-columns: 1fr; gap: 0; }
@@ -297,13 +283,12 @@
     .clipTab { padding: 0 12px 2px; }
     .compareControls .switchButton { padding: 0 10px; font-size: 13.5px; }
     .moreRow { margin-left: 0; }
-    .proofImage { width: 112px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .page *, .page *::before, .page *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
-    .playIcon, .clipPlayIcon, .diveButton, .primary, .switchButton[aria-pressed="true"] { forced-color-adjust: none; background: ButtonText; color: ButtonFace !important; border-color: ButtonText; }
+    .playIcon, .clipPlayIcon, .diveButton, .switchButton[aria-pressed="true"] { forced-color-adjust: none; background: ButtonText; color: ButtonFace !important; border-color: ButtonText; }
     .switchButton[aria-pressed="true"] { background: Highlight; color: HighlightText !important; }
     .clipTab[aria-selected="true"], .chapters button[aria-current="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
     .tabBar > span { background: CanvasText; }

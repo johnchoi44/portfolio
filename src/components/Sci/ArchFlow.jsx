@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import styles from './ArchFlow.module.css'
 
-// Swimlane workflow diagram with a list beside it.
-// Closed, the list shows the three decisions that mattered; open, it shows every step.
-// Each item highlights its step in the diagram on click, focus or hover, and (on wide screens, where the diagram is
-// sticky) as it scrolls past the middle of the viewport. The list is the text equivalent of the diagram.
+// Swimlane workflow diagram.
+// Closed, it is the architecture picture on its own. Open, every step is listed beside it: each step highlights
+// itself in the diagram on click, focus or hover, and (on wide screens, where the diagram is sticky) as it scrolls
+// past the middle of the viewport. The step list is the text equivalent of the diagram.
 // Below 560 px the lanes are too narrow to read, so the same nodes are listed in one column with the lane as a tag.
 
 const W_DEFAULT = 440
@@ -68,17 +68,13 @@ function labelWidth(text) {
     return text.length * 6.4 + 10
 }
 
-export default function ArchFlow({ diagram, sectionId, decisions, open = false, children }) {
+export default function ArchFlow({ diagram, sectionId, open = false, children }) {
     const { title, summary, lanes, nodes, edges, steps } = diagram
     const W = diagram.width || W_DEFAULT
     const stepByN = useMemo(() => Object.fromEntries(steps.map((s) => [s.n, s])), [steps])
-    const items = useMemo(() => (open || !decisions
-        ? steps
-        : decisions.map((d) => ({ n: d.step, title: d.title, body: d.body, nodes: stepByN[d.step].nodes }))
-    ), [open, decisions, steps, stepByN])
-    const [picked, setActive] = useState(items[0].n)
-    // If the highlighted step is not in the list being shown (after closing the detail), fall back to the first item.
-    const active = items.some((s) => s.n === picked) ? picked : items[0].n
+    const [picked, setActive] = useState(steps[0].n)
+    // Nothing is highlighted while the part is closed: the diagram is then a plain picture of the architecture.
+    const active = open ? picked : null
     const uid = useId().replace(/:/g, '')
     const listRef = useRef(null)
     // A click or keyboard focus wins over the scroll-linked highlight for a moment: focusing an item scrolls it,
@@ -102,7 +98,7 @@ export default function ArchFlow({ diagram, sectionId, decisions, open = false, 
     // Scroll-linked highlight on wide screens, where the diagram is sticky beside the list.
     useEffect(() => {
         const list = listRef.current
-        if (!list || typeof IntersectionObserver === 'undefined') return undefined
+        if (!open || !list || typeof IntersectionObserver === 'undefined') return undefined
         const wide = window.matchMedia(WIDE)
         let observer
         const start = () => {
@@ -135,13 +131,12 @@ export default function ArchFlow({ diagram, sectionId, decisions, open = false, 
         return ['→', e.label ? `${e.label}: ${to}` : to]
     }
 
-    return (
-        <div className={`${styles.flow} ${W > W_DEFAULT ? styles.flowWide : ''}`}>
-            <figure className={styles.figure}>
-                <figcaption className={styles.caption}>
-                    <span className={styles.figTitle}>{title}</span>
-                    <span className={styles.hint}>Illustration.<span className={styles.hintWide}> Select a step to highlight it.</span></span>
-                </figcaption>
+    const figure = (
+        <figure className={`${styles.figure} ${open ? '' : styles.figureStatic}`}>
+            <figcaption className={styles.caption}>
+                <span className={styles.figTitle}>{title}</span>
+                <span className={styles.hint}>Illustration.{open && <span className={styles.hintWide}> Select a step to highlight it.</span>}</span>
+            </figcaption>
                 <svg className={styles.svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${titleId} ${descId}`}>
                     <title id={titleId}>{title}</title>
                     <desc id={descId}>{summary}</desc>
@@ -220,12 +215,19 @@ export default function ArchFlow({ diagram, sectionId, decisions, open = false, 
                         </li>
                     ))}
                 </ol>
-            </figure>
+        </figure>
+    )
+
+    if (!open) return figure
+
+    return (
+        <div className={`${styles.flow} ${W > W_DEFAULT ? styles.flowWide : ''}`}>
+            {figure}
 
             <div className={styles.side}>
-                <h3 className={styles.sideHead}>{open || !decisions ? 'How it works, step by step' : 'Three decisions that mattered'}</h3>
-                <ol className={styles.steps} ref={listRef} aria-label={`${title}: ${open || !decisions ? 'steps' : 'decisions'}`}>
-                    {items.map((s) => {
+                <h3 className={styles.sideHead}>How it works, step by step</h3>
+                <ol className={styles.steps} ref={listRef} aria-label={`${title}: steps`}>
+                    {steps.map((s) => {
                         const on = s.n === active
                         return (
                             <li key={s.n} data-step={s.n} className={on ? styles.stepOn : styles.step}

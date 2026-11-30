@@ -1,11 +1,13 @@
 .flow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
 .flowWide { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 .figure { position: sticky; top: 20px; margin: 0; background: var(--sci-panel); border: 1px solid var(--sci-line); border-radius: 18px; padding: 18px 18px 14px; }
+/* Closed, the diagram sits beside the demo and does not stick. */
+.figureStatic { position: static; }
 .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
 .figTitle { font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 500; color: var(--sci-ink); letter-spacing: -.01em; }
 .hint { font-size: 13px; color: var(--sci-muted); }
 /* Sizes are chosen so the smallest label is about 12 px on a 1440 px laptop screen; the cap keeps the whole diagram in view. */
-.svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 136px); font-family: "Roboto", sans-serif; }
+.svg { display: block; width: 100%; height: auto; overflow: visible; max-height: calc(100vh - 136px); font-family: "Roboto", sans-serif; }
 
 .lane { fill: var(--sci-lane); }
 .laneAlt { fill: var(--sci-lane-alt); }

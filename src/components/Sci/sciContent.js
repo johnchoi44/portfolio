@@ -18,15 +18,9 @@ export const sections = [
         title: 'Plan the study',
         role: 'I led it',
         summary: 'A Word or PDF proposal becomes a checked study protocol.',
-        proofLine: 'Live in the product as “Pre-fill from a proposal”. I am the sole author of the document service and file storage, with tests for value repair, access and clean-up.',
-        proofMore: 'Uploaded files are locked to their owner by database rules, with a test.',
-        decisions: [
-            { step: 2, title: 'Parse files on our own servers', body: 'The first version sent files to an outside cloud service to be read. I moved parsing onto our own servers, so unpublished research plans no longer go to an outside parsing company.' },
-            { step: 4, title: 'The AI fills a typed form; code checks every value', body: 'The model can only answer inside a fixed form. About 20 fields accept only fixed values, so code repairs near-misses and drops anything invalid. One bad value never breaks the whole upload.' },
-            { step: 6, title: 'A person saves, not the AI', body: 'The AI never writes to the study directly. The researcher reviews and edits the filled form before it is saved.' },
-        ],
-        lede: [
-            'Researchers usually write their study plan first, as a Word or PDF proposal. They upload it, and SCI fills in the key fields of the study protocol (the formal plan of the study).',
+        problem: 'A single-case study plan has about 15 sections. Researchers had already written most of it in their proposal, and retyping it is slow.',
+        solution: [
+            'Researchers upload the proposal as a Word or PDF file, and SCI fills in the key fields of the study protocol (the formal plan of the study).',
             'Every section the proposal does not cover is flagged as empty. The researcher reviews and edits everything before saving.',
         ],
         diagram: {
@@ -53,7 +47,7 @@ export const sections = [
                 { from: 'review', to: 'db', label: 'save', step: 6 },
             ],
             steps: [
-                { n: 1, nodes: ['up'], title: 'Upload the proposal', body: 'Word, PDF, PowerPoint or Excel, up to 50 MB. Each upload is a metered AI action: it uses AI credit.' },
+                { n: 1, nodes: ['up'], title: 'Upload the proposal', body: 'Word, PDF, PowerPoint or Excel, up to 50 MB.' },
                 {
                     n: 2, nodes: ['parse'], title: 'Turn it into plain text', key: true,
                     body: 'A Python service reads the file and turns it into plain text, on our own servers.',
@@ -78,15 +72,11 @@ export const sections = [
         },
         journey: [
             { label: 'The problem', text: 'A single-case study plan has about 15 sections. Researchers had already written most of it in their proposal, and retyping it is slow.' },
-            { label: 'What I tried first', text: 'Files went to an outside cloud service to be read. To choose a parser I tested several: LiteParse crashed at runtime, and I researched LangExtract.' },
+            { label: 'What I tried first', text: 'Files went to an outside cloud service to be read. To choose a parser I tested several: LiteParse crashed at runtime.' },
             { label: 'What changed', text: 'I moved parsing in-house. MarkItDown became the default. docling reads tables better, but it needs about 2 GB of model files, more than our hosting allows, so it sits behind a switch.' },
             { label: 'The decision', text: 'The AI fills a form; code decides what gets saved. Extraction covers only the key fields, and everything else is flagged for the researcher.' },
             { label: 'The result', text: 'Live in the product as “Pre-fill from a proposal”, with tests for value repair, access and clean-up.' },
         ],
-        story: {
-            title: 'A bug only someone who knew the research would catch',
-            text: 'In a reversal study the phases are named A, B, A, B. The AI’s answer was looked up by name, so the second “A” silently overwrote the first, and the rule “switch phases when the data is stable” pointed at the wrong phase. A two-pass rename to A1, B1, A2, B2 fixed it.',
-        },
         shots: {
             caption: 'Real screen: a new study pre-filled from a fictional sample proposal. The tracker shows which sections are still empty. Demo data.',
             options: [{ label: 'Pre-filled study', src: 'plan-filled.webp', w: 1600, h: 900, alt: 'Study setup page: the research question and the design (multiple baseline across three participants) are filled in from the proposal; other sections are still empty.' }],
@@ -99,16 +89,10 @@ export const sections = [
         summary: 'Co-authors edit the same document at once.',
         chapter: 'Write it together',
         tocTitle: 'Write it together: live co-editing',
-        proofLine: 'In production since July 7, 2026. Its 108 test files include randomized merge tests, and undo is verified across 500 random edit sequences.',
-        proofMore: 'Co-editing data is stored in the US and purged after 24 hours idle.',
-        decisions: [
-            { step: 2, title: 'One referee per document', body: 'My first version used a ready-made broadcast service. Nothing decided the order of simultaneous edits, so screens drifted apart, and I removed it after two days. Now each open document has one small server that puts every edit in a single order.' },
-            { step: 3, title: 'Merge typing with operational transform', body: 'A report is one long field, so a lock would lock the whole report. Yjs (another sync library) would have meant replacing the editor. Operational transform (OT) fit the referee that was already in place.' },
-            { step: 4, title: 'Saved means stored by the referee', body: 'Once the referee stores an edit, it counts as saved. I wrote this promise down, and rejected two others in writing: saving to the database on every keystroke (slow) and keeping edits only in memory (data loss).' },
-        ],
-        lede: [
-            'Before, if two co-authors had the same document open, whoever saved second silently erased the other’s work.',
-            'Now they edit the same report, poster, table, graph or study plan at once, and see each other’s changes live. I designed the architecture and built poster, table and report co-editing. The graph sync engine and the report’s offline edit log are a teammate’s.',
+        problem: 'If two co-authors had the same document open, whoever saved second silently erased the other’s work.',
+        solution: [
+            'Now they edit the same report, poster, table, graph or study plan at once, and see each other’s changes live.',
+            'I designed the architecture and built poster, table and report co-editing. The graph sync engine and the report’s offline edit log are a teammate’s.',
         ],
         diagram: {
             title: 'Every edit passes through one referee per document',
@@ -168,10 +152,6 @@ export const sections = [
                 ['Report', 'True co-typing', 'Two people in one paragraph, merged by the server.'],
             ],
         },
-        story: {
-            title: 'Agents built it, with required checkpoints',
-            text: 'I split the report editor’s build into 11 phases, one AI sub-agent each. At checkpoint phases the run stopped if the merge tests failed, and a fresh agent then audited the result against the plan. I covered the risk with property-based tests (tests that try many random inputs), a byte-identical guard between client and server, and randomized undo cases.',
-        },
         clips: {
             type: 'tabs',
             title: 'See it in four editors',
@@ -205,19 +185,13 @@ export const sections = [
     {
         id: 'figures',
         title: 'The AI Editor',
-        role: 'Graph and poster AI Editor: mine · Table: I led it',
+        role: 'I led it',
         summary: 'Type the change you want; keep it or undo it.',
         chapter: 'Make the figures',
         tocTitle: 'Make the figures: the AI Editor',
-        proofLine: 'I designed and built the first version of the graph’s AI Editor, wrote every commit of the poster’s, and led the table’s. AI edits work alongside live co-authors.',
-        proofMore: 'The review cards are built for screen-reader users.',
-        decisions: [
-            { step: 1, title: 'It can decline plainly', body: 'Asked for something it can’t do, an AI tends to do something nearby and report success. A list of each editor’s limits lets it decline plainly.' },
-            { step: 2, title: 'The AI picks from a menu of actions', body: 'If an AI writes code or rewrites a figure freely, it can break it in ways nobody notices. With a fixed menu of typed actions, every change is bounded, reviewable and always drawable.' },
-            { step: 5, title: 'Checked before drawing, undone exactly', body: 'Anything that would break the figure is blocked before it is drawn. On posters the change travels as operations through live co-editing, so Reject is an exact undo, even while a co-author is editing.' },
-        ],
-        lede: [
-            'Research graphs, tables and posters have hundreds of settings. With the AI Editor, a researcher types the change she wants, sees the before and after, and keeps it or undoes it.',
+        problem: 'Research graphs, tables and posters have hundreds of settings. Researchers should not have to search through menus to change one.',
+        solution: [
+            'With the AI Editor, a researcher types the change she wants, sees the before and after, and keeps it or undoes it.',
             'The poster, table and graph editors each have the AI Editor. In all three, the AI picks from a menu of the editor’s own actions, and code applies them.',
         ],
         diagram: {
@@ -247,7 +221,7 @@ export const sections = [
                 {
                     n: 1, nodes: ['ask', 'cls', 'facts'], title: 'Understand the request',
                     body: 'A small first step sorts the request: a question, an edit, or off-topic. It fetches only the study facts it needs.',
-                    why: 'Asked for something it can’t do, an AI tends to do something nearby and report success. A list of each editor’s limits lets it decline plainly. I cut an agent’s proposal to add an extra AI step for this.',
+                    why: 'Asked for something it can’t do, an AI tends to do something nearby and report success. A list of each editor’s limits lets it decline plainly.',
                 },
                 {
                     n: 2, nodes: ['menu'], title: 'Pick from a menu of actions', key: true,
@@ -257,7 +231,7 @@ export const sections = [
                 {
                     n: 3, nodes: ['menu', 'llm'], title: 'Fill in that action’s form',
                     body: 'The AI sees only the settings that one action needs, described by a JSON schema (a typed description of the allowed values).',
-                    why: 'Sending the whole figure every time is slow and costly. The question-or-edit step alone saves about 485 tokens per request.',
+                    why: 'Sending the whole figure every time is slow and costly.',
                 },
                 { n: 4, nodes: ['check'], title: 'Check before drawing', body: 'Anything that would break the figure is blocked. The AI explains why, and what to try instead.' },
                 {
@@ -293,7 +267,7 @@ export const sections = [
                     caption: 'Graph: in the graph’s AI Editor, “Change the y-axis title to Words read correctly per minute.” The title changes on the graph, the reply shows what it was and what it is now, and Undo restores it.',
                 },
             ],
-            note: 'The AI Editor works the same way for the researcher in all three: the AI picks from a menu of the editor’s own typed actions, you see exactly what changed, and you can reject or undo it. The poster and table follow the path in the diagram above. The graph AI now runs on a teammate’s newer agent loop: it can read the figure and re-plan before it finishes, but it still edits only through the graph’s typed actions, checked before drawing.',
+            note: 'The AI Editor works the same way for the researcher in all three: the AI picks from a menu of the editor’s own typed actions, you see exactly what changed, and you can reject or undo it.',
         },
     },
     {
@@ -303,14 +277,8 @@ export const sections = [
         summary: 'The AI drafts the poster; the researcher finishes it inside SCI.',
         chapter: 'Present it',
         tocTitle: 'Present it: poster studio',
-        proofLine: '83% of the poster editor’s commits are mine, and 89% of its save-and-sync engine’s. I added groups, layers, rotation and crop, and wrote all of the poster’s AI Editor.',
-        decisions: [
-            { step: 2, title: 'Save changes, not the poster', body: 'A poster is one big document that people edit for hours. Saving the whole thing on every drag is slow, and a crash loses work. So each edit is saved as a small operation that also knows how to undo itself.' },
-            { step: 3, title: 'Saved in the browser first', body: 'The operation waits in an outbox inside the browser’s own database (IndexedDB). It survives a reload, a crash, or going offline.' },
-            { step: 4, title: 'One path for people, co-authors and AI', body: 'Because edits were already small operations, live co-editing, AI edits and an exact Reject could all reuse them later.' },
-        ],
-        lede: [
-            'Researchers used to export their graphs and rebuild a conference poster by hand in PowerPoint or Canva. When the data changed, they did it again.',
+        problem: 'Researchers used to export their graphs and rebuild a conference poster by hand in PowerPoint or Canva. When the data changed, they did it again.',
+        solution: [
             'In SCI they don’t need an outside tool. The AI drafts the poster from the study, and the researcher finishes it right inside SCI: drag, resize, restyle, crop and export.',
         ],
         why: 'Researchers already know how to edit in Canva and PowerPoint. If our editor felt like a clunky internal tool, they would go back to those apps. So I brought that editing experience into SCI. The editor started as a teammate’s prototype. I turned it into a full editor and added the tools people expect: groups, layers, rotation and crop.',
@@ -377,16 +345,10 @@ export const sections = [
         summary: 'I integrated Stripe: plans, checkout, seats and AI credit.',
         chapter: 'Share it · Pay for it',
         tocTitle: 'Share it · Pay for it: billing with Stripe',
-        proofLine: '86% of billing commits are mine, with 31 written design decisions. A real charge and refund were verified in production.',
         proofMore: 'A nightly mismatch report and a daily payment-message alert are in place.',
-        decisions: [
-            { step: 3, title: 'The same message twice is ignored', body: 'Payment services resend messages, so one purchase can arrive twice. A log of message IDs stops exact repeats, and a uniqueness rule in the database means a monthly renewal extends one record instead of creating twelve a year.' },
-            { step: 4, title: 'The purchase records are the source of truth', body: 'Stripe writes them; access checks only read them. So access checks stay fast and keep working during a Stripe outage.' },
-            { step: 5, title: 'The database decides access', body: 'Rules inside the database refuse edits without a valid license, even if app code forgets to check. Only the invitee’s own plan makes them free on someone else’s study, so one paid seat can’t hand out free editors.' },
-        ],
-        lede: [
-            'I integrated Stripe and built SCI’s billing system, which turned SCI from a free tool into a paid product. A researcher picks a plan, pays in Stripe Checkout, and comes back to an active subscription with editor seats and an AI budget.',
-            'Sharing decides who may edit a study. Paying decides who covers that editor’s seat, and whose AI budget an AI request uses.',
+        problem: 'SCI needed plans, subscriptions, seats and AI credit, without charging anyone twice or blocking their work.',
+        solution: [
+            'I integrated Stripe and built SCI’s billing system. A researcher picks a plan, pays in Stripe Checkout, and comes back to an active subscription with editor seats and an AI budget.',
         ],
         diagram: {
             title: 'Money in and access out meet only at the purchase records',
@@ -450,11 +412,6 @@ export const sections = [
             { label: 'The decision', text: 'Money in and access out meet only at the purchase records. Stripe writes them; access checks only read them.' },
             { label: 'The result', text: 'A launch rehearsal where all 4 test suites passed with zero mismatches, and a real charge and refund verified in production.' },
         ],
-        story: {
-            title: 'Production behind guardrails',
-            text: 'Agents worked from written handoff documents, planned before coding, and had hard stop rules for production. I ran the payment test scripts myself.',
-            quote: 'Do NOT make any writes to prod without my explicit go-ahead in chat.',
-        },
         terms: {
             title: 'In plain words',
             items: [
@@ -490,14 +447,9 @@ export const sections = [
         summary: 'Answers only from the help articles, with sources.',
         chapter: 'Get help',
         tocTitle: 'Get help: help chat and help center',
-        proofLine: 'All of the support chat, its prompts and its eval set are mine, and I built the help center, which covers every major feature. Routing scored 97.6% on a 334-question run.',
-        decisions: [
-            { step: 2, title: 'An eval set decides the launch', body: 'Before launch, the router had to score at least 95% on hundreds of labelled questions. It scored 97.6%.' },
-            { step: 3, title: 'Some requests leave the AI path', body: 'Refunds, account deletion and privacy requests are the questions where a wrong guess costs the most trust. The chat doesn’t guess: it shows a contact card for our team at once.' },
-            { step: 5, title: 'Every citation is checked', body: 'Every cited article is checked on the server against what was actually read, and anything else is removed. If the help center has no answer, the chat says so.' },
-        ],
         link: { to: 'weekly', label: 'See the weekly help-center run', text: 'An agent keeps these articles in step with the product every week, and a person approves. This is why the chat stays right.' },
-        lede: [
+        problem: 'Users need answers inside SCI. A wrong answer about what SCI can do, or about billing, costs trust.',
+        solution: [
             'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. If it can’t help, or only our team can do what you ask, it points you to our team.',
             'I also built the help center it reads from: the public site of how-to guides, with categories, search and screenshots. It covers every major feature of SCI, and an agent keeps it up to date every week.',
         ],
@@ -535,7 +487,7 @@ export const sections = [
                 },
                 {
                     n: 3, nodes: ['router', 'human'], title: 'Some requests need our team', key: true,
-                    body: 'Some things only our team can do, such as refunds, account deletion or privacy requests. The chat doesn’t guess. It shows a contact card at once: our Discord, or a pre-filled email with a reference ID (a code that lets the team find the conversation). There is no live transfer. A keyword backup rule catches these requests even if the sorting step fails.',
+                    body: 'Some things only our team can do, such as refunds, account deletion or privacy requests. The chat doesn’t guess. It shows a contact card at once: our Discord, or a pre-filled email with a reference ID (a code that lets the team find the conversation). A keyword backup rule catches these requests even if the sorting step fails.',
                     why: 'These are the questions where a wrong guess costs the most trust, so they leave the AI path entirely.',
                 },
                 {
@@ -558,13 +510,6 @@ export const sections = [
             { label: 'The decision', text: '“It seems to work” is not a launch criterion. An eval set (401 labelled questions with known right answers) decides.' },
             { label: 'What’s next', text: 'Questions written from the docs make a router built from the same docs look better than it is. The next step is a held-out set of reviewed real conversations.' },
         ],
-        results: {
-            caption: 'Measured, fixed, re-measured: replays before and after the fix',
-            rows: [
-                ['Wrong “SCI can’t do that” answer', '5 of 5', '0 of 5'],
-                ['Answers citing an expected help page', '47 of 49', '49 of 49'],
-            ],
-        },
         clips: {
             type: 'tabs',
             title: 'Ask the chat, then see where answers come from',
@@ -588,16 +533,10 @@ export const sections = [
         title: 'The weekly help-center run',
         role: 'I built it',
         summary: 'Every week an agent updates the help center from what shipped; a person approves.',
-        proofLine: 'In the week shown here it covered 3 merged pull requests, edited 4 articles and retook 3 screenshots (1 still to do), and all 914 help-center tests passed. It never merges by itself.',
-        decisions: [
-            { step: 4, title: 'Facts come from the code on main', body: 'Pull request descriptions and commit messages show where to look; they do not prove anything. Every fact is checked in the code on main before it is written.' },
-            { step: 5, title: 'Screenshots only from demo accounts', body: 'It drives Chrome on a local dev server, signed in as demo accounts. Demo accounts and fictional data keep real people’s data out of public screenshots.' },
-            { step: 8, title: 'It never merges', body: 'The run never merges and never publishes. Nothing goes live until a person reviews and merges the pull request.' },
-        ],
         link: { to: 'help', label: 'Back to the help chat', text: 'The help chat answers only from these articles. This run is why the chat stays right.' },
-        lede: [
-            'Products change every week. Screens get new controls, messages get new wording, and the help articles that describe them fall behind. The help chat answers only from those articles, so a stale article becomes a wrong answer.',
-            'So every week an AI agent, Claude Code running headless (with nobody at the keyboard), reads what was merged, updates the articles a user would notice, retakes outdated screenshots in a real browser, and opens one pull request. It never merges. A person reviews and merges it.',
+        problem: 'Products change every week. Screens get new controls, messages get new wording, and the help articles that describe them fall behind. The help chat answers only from those articles, so a stale article becomes a wrong answer.',
+        solution: [
+            'Every week an AI agent, Claude Code running headless (with nobody at the keyboard), reads what was merged, updates the articles a user would notice, retakes outdated screenshots in a real browser, and opens one pull request. It never merges. A person reviews and merges it.',
         ],
         diagram: {
             title: 'One weekly run, from the schedule to a person’s merge',
@@ -682,19 +621,9 @@ export const sections = [
             { label: 'The problem', text: 'The docs drift from the product. Each week, merged changes reword screens and add controls, and the articles fall behind. The help chat answers from those articles, so it would repeat what they say, even when they are out of date.' },
             { label: 'The solution', text: 'A scheduled agent does the update work every week: it reads what merged, edits only what a user would notice, checks facts in the code, retakes changed screenshots on demo accounts, and asks for review in one pull request.' },
             { label: 'When time runs out', text: 'Runs have a 4-hour hard limit, and one scheduled run did hit it and was stopped. The run writes text first and takes screenshots last, so a long week runs out of time on screenshots, not on text. Screenshots it could not take are left for the next run.' },
-            { label: 'One real week', text: 'The run shown on this page covered 3 merged pull requests. It edited 4 articles, retook 3 screenshots (one more is still to do), and all 914 help-center tests passed.' },
+            { label: 'One real week', text: 'The run shown on this page covered 3 merged pull requests. It edited 4 articles, retook 3 screenshots, and all 914 help-center tests passed.' },
             { label: 'The result', text: 'The help center stays in step with what shipped, so the chat answers from current articles. A person still approves every change.' },
         ],
-        terms: {
-            title: 'In plain words',
-            items: [
-                ['Headless', 'Running with nobody at the keyboard. The agent can’t ask questions, so it writes them down for the reviewer.'],
-                ['launchd', 'The scheduler built into macOS. It starts the run each week.'],
-                ['Pull request', 'A proposed change that a person reviews before it goes live.'],
-                ['Feature flag', 'A switch that keeps unfinished work hidden from users.'],
-                ['Demo account', 'A test login with fictional data, used for screenshots instead of a real person’s account.'],
-            ],
-        },
         weekly: {
             terminal: {
                 src: 'weekly-run-terminal.mp4', poster: 'weekly-run-terminal-poster.webp', w: 1920, h: 1080, dark: true, badge: 'Replay of real logs',
@@ -751,15 +680,10 @@ export const sections = [
         title: 'How I work with agents',
         role: 'My workflow',
         summary: 'Agents do the work, code enforces the rules, a person approves.',
-        proofLine: 'So far: more than 200 findings logged, 40 fixed in one batch, and a reviewer agent that sent back 7 of the first 16 fixes.',
-        decisions: [
-            { step: 3, title: 'Agents fix in parallel, test first', body: 'Several agents each fix one finding, test first, in separate copies of the code (git worktrees). One batch fixed 40 findings plus 5 follow-ups.' },
-            { step: 4, title: 'Rules live in code, not in instructions', body: 'Instructions to an AI can be ignored; a failing build can’t. The code-checker blocks any AI call that skips billing. A CI check blocks any new outside service that is missing from the legal register.' },
-            { step: 5, title: 'A reviewer agent checks, then a person approves', body: 'A reviewer agent reads each fix against the original bug report. In the first batch it sent back 7 of 16 “done” fixes, and those were redone. Nothing ships until a person signs off.' },
-        ],
-        lede: [
+        problem: 'Agents write code fast. Without checks, more output can mean more mess.',
+        solution: [
             'I’ve used Claude Code, an AI coding agent, since my first week. Today most of my commits are written by agents I direct.',
-            'More output could also mean more AI-generated mess. So I treat my workflow like a product, and I build the checks the agents’ work has to pass. The loop below is how our two-person team keeps this much work reviewable.',
+            'I treat my workflow like a product, and I build the checks the agents’ work has to pass. The loop below is how our two-person team keeps this much work reviewable.',
         ],
         diagram: {
             title: 'The loop: agents do the work, code enforces the rules, a person approves',
@@ -813,7 +737,7 @@ export const sections = [
             { label: 'Where I started', text: 'Claude Code from my first week, with a daily log of every change and decision.' },
             { label: 'What changed', text: 'Each time something broke, I added a step: plans approved before code, parallel copies, a knowledge base mined from session logs, plan interrogation, checkpoints.' },
             { label: 'The decision', text: 'Rules live in code, not in instructions. Agents do the work, code enforces the rules, a person approves.' },
-            { label: 'The result', text: 'About 50 commits a month in 2025, 394 in November 2026. Commits with tests went from 0% to 71%.' },
+            { label: 'The result', text: 'About 50 commits a month in 2025, 394 in November 2026.' },
         ],
     }
 ]
@@ -823,7 +747,6 @@ export const record = {
     months: ['Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025', 'Dec 2025', 'Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'],
     short: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
     commits: [16, 52, 73, 55, 46, 65, 92, 89, 91, 76, 93, 102, 100, 151, 170, 166, 394],
-    withTests: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 23, 81, 114, 82, 278],
 }
 
 // Workflow upgrades: [month index, day, name, what, why]
@@ -840,10 +763,4 @@ export const upgrades = [
     [14, 24, 'Automatic redaction', 'Saved session logs are scrubbed of secrets by default before they sync.', 'Secrets never reach synced logs.'],
     [15, 23, 'Weekly docs agent', 'A weekly agent updates the help center from the week’s changes and opens one review request.', 'The docs stay true to the code, with a person still approving.'],
     [16, 5, 'Fix agents and a reviewer', 'Parallel fix agents, an integrator, and a reviewer agent checking each fix.', 'The reviewer sent back 7 of 16 “done” fixes. Agents need a check.'],
-]
-
-export const quotes = [
-    { text: 'Read that tracker first, verify the claims, then plan before editing. Settle the DELETE policy question with me before coding.', when: 'September 2026, to an agent' },
-    { text: 'If we are going to have a per-person ceiling, what is the point of having a shared pool of AI credit?', when: 'August 2026, questioning a billing design' },
-    { text: 'Isn’t it better to update the article instead of the prompt? The prompt is shared across all the questions.', when: 'November 2026' },
 ]
