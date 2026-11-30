@@ -42,7 +42,7 @@ createRoot(document.getElementById('root')).render(
             <BlogPost />
           </Suspense>
         } />
-        <Route path="/sci" element={
+        <Route path="/sci/:part?" element={
           <Suspense fallback={<div style={{ color: '#fff', padding: '2rem' }}>Loading...</div>}>
             <SciPage />
           </Suspense>

@@ -17,6 +17,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Visitors who ask their system to reduce motion get instant scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Smooth transitions for interactive elements */
 button,
 a,

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ArchFlow from './ArchFlow.jsx'
 import RecordChart from './RecordChart.jsx'
 import { media, quotes, record, sections, upgrades } from './sciContent'
@@ -7,10 +7,10 @@ import styles from './SciPage.module.css'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-function jumpTo(id) {
+function jumpTo(id, instant = false) {
     const el = document.getElementById(id)
     if (!el) return
-    el.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' })
+    el.scrollIntoView({ behavior: instant || reducedMotion() ? 'instant' : 'smooth', block: 'start' })
     const heading = el.matches('h1, h2, h3') ? el : el.querySelector('h2')
     heading?.focus({ preventScroll: true })
 }
@@ -20,6 +20,12 @@ function parseVtt(text) {
         .map((block) => block.split(/\r?\n/).filter((l) => l && !l.includes('-->') && l !== 'WEBVTT' && !/^\d+$/.test(l)).join(' '))
         .filter(Boolean)
 }
+
+const Arrow = ({ down = false }) => (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d={down ? 'M12 4v15m0 0-6-6m6 6 6-6' : 'M5 12h14m0 0-6-6m6 6 6-6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+)
 
 function ShowcaseVideo() {
     const videoRef = useRef(null)
@@ -45,11 +51,12 @@ function ShowcaseVideo() {
     return (
         <figure className={styles.video}>
             <div className={styles.player}>
+                {/* Captions are burned into the video, so there is no caption track to switch on a second time.
+                    The same text is below as a transcript. */}
                 <video ref={videoRef} controls preload="metadata" playsInline poster={media('sci-showcase-poster.jpg')}
                     width="1920" height="1080" onPlay={() => setStarted(true)}
                     aria-label="SCI showcase video, narrated, with captions">
                     <source src={media('sci-showcase.mp4')} type="video/mp4" />
-                    <track kind="captions" src={media('sci-showcase.vtt')} srcLang="en" label="English" />
                     Your browser cannot play this video. The transcript is below.
                 </video>
                 {!started && (
@@ -74,41 +81,52 @@ function ShowcaseVideo() {
     )
 }
 
-function DiveDeeper() {
+// The agents story in three numbers, straight after the video. The detail is in part 8.
+function AgentsSummary({ onMore }) {
+    const last = record.commits.length - 1
+    const share = Math.round((100 * record.withTests[last]) / record.commits[last])
     return (
-        <section className={styles.dive} aria-labelledby="dive-title">
+        <section className={styles.agentsSum} aria-labelledby="agents-sum-title">
+            <h2 id="agents-sum-title" className={styles.sumTitle}>Most of my commits are written by agents I direct.</h2>
+            <p className={styles.sumText}>Agents do the work, code enforces the rules, a person approves. I build the checks their work has to pass.</p>
+            <dl className={styles.stats}>
+                <div><dt>{record.commits[last]} commits</dt><dd>in November 2026, up from about 50 a month in 2025</dd></div>
+                <div><dt>{share}% with tests</dt><dd>up from 0% before June 2026</dd></div>
+                <div><dt>7 of 16 sent back</dt><dd>by the reviewer agent in the first batch of fixes, then redone</dd></div>
+            </dl>
+            <a className={styles.sumLink} href="#/sci/agents" onClick={(e) => { e.preventDefault(); onMore() }}>
+                See the loop and the twelve upgrades <Arrow />
+            </a>
+        </section>
+    )
+}
+
+// One screen between the video and the parts: the question, and the contents.
+function Intro({ goTo }) {
+    return (
+        <section className={styles.dive} aria-labelledby="engineering-title">
             <div className={styles.diveCopy}>
-                <h2 id="dive-title" className={styles.diveTitle}>Want to see how I built these?</h2>
+                <h2 id="engineering-title" tabIndex={-1} className={styles.diveTitle}>Want to see how I built these?</h2>
                 <p className={styles.diveText}>
-                    Under each screen there is a browser, servers and data. Below, I walk through each one step by step,
-                    with the reasons behind my choices.
+                    Six features in the same order as the video, then two parts on how I work.
+                    Each has a diagram and the reasons behind my choices.
                 </p>
-                <button type="button" className={styles.diveButton} onClick={() => jumpTo('engineering-title')}>
-                    Dive deeper
-                    <svg className={styles.diveArrow} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                        <path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                <button type="button" className={styles.diveButton} onClick={() => goTo(sections[0].id)}>
+                    Start with Part 1 <Arrow down />
                 </button>
             </div>
-            <svg className={styles.layers} viewBox="0 0 560 400" aria-hidden="true" focusable="false">
-                <line className={styles.probe} x1="200" y1="20" x2="200" y2="380" />
-                {[
-                    { y: 70, cls: styles.layerTop, label: 'What you saw', sub: 'poster · plan · chat', fill: 'var(--sci-plate-1)' },
-                    { y: 200, cls: styles.layerMid, label: 'Our servers', sub: 'sync · AI · webhooks', fill: 'var(--sci-plate-2)' },
-                    { y: 330, cls: styles.layerBottom, label: 'Data & services', sub: 'database · Stripe · AI', fill: 'var(--sci-plate-3)' },
-                ].map((p) => (
-                    <g key={p.label} className={p.cls}>
-                        <path d={`M80 ${p.y} L200 ${p.y + 9} L200 ${p.y + 55} L80 ${p.y + 9} Z`} className={styles.plateSide} />
-                        <path d={`M200 ${p.y + 9} L320 ${p.y} L320 ${p.y + 9} L200 ${p.y + 55} Z`} className={styles.plateSide2} />
-                        <path d={`M200 ${p.y - 46} L320 ${p.y} L200 ${p.y + 46} L80 ${p.y} Z`} fill={p.fill} className={styles.plateTop} />
-                        <circle cx="200" cy={p.y} r="5" className={styles.plateDot} />
-                        <line x1="330" y1={p.y} x2="352" y2={p.y} className={styles.leader} />
-                        <text x="360" y={p.y - 2} className={styles.layerLabel}>{p.label}</text>
-                        <text x="360" y={p.y + 16} className={styles.layerSub}>{p.sub}</text>
-                    </g>
-                ))}
-                <circle className={styles.pulse} cx="200" cy="24" r="4" />
-            </svg>
+            <nav aria-label="Parts on this page">
+                <ol className={styles.toc}>
+                    {sections.map((s, i) => (
+                        <li key={s.id}>
+                            <a href={`#/sci/${s.id}`} onClick={(e) => { e.preventDefault(); goTo(s.id) }}>
+                                <span className={styles.tocNum} aria-hidden="true">{i + 1}</span>
+                                <span className={styles.tocText}><span className={styles.tocTitle}>{s.tocTitle || s.title}</span><span className={styles.tocSub}>{s.summary}</span></span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </nav>
         </section>
     )
 }
@@ -136,34 +154,67 @@ function ShotSwitcher({ shots, badge = 'Real screen' }) {
 
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 
-// A silent screen recording. It plays muted when at least half of it is on screen and pauses when it leaves,
+// Silent clips play by themselves one at a time: the one most in view, once at least half of it is on screen.
+const autoClips = new Map()
+function arbitrate() {
+    let best = null
+    for (const c of autoClips.values()) if (c.ratio >= 0.5 && (!best || c.ratio > best.ratio)) best = c
+    for (const c of autoClips.values()) c.set(c === best)
+}
+
+// A silent screen recording. It plays muted while it is the clip most in view and pauses when it is not,
 // unless the visitor prefers reduced motion: then nothing moves until they press play. Native controls stay
-// available for pausing and seeking.
+// available for pausing and seeking, and a clip the visitor starts keeps playing. The poster image is fetched
+// only when the clip is near the screen.
 function Clip({ clip, loop = true, onEnded, onProgress }) {
     const ref = useRef(null)
+    const frameRef = useRef(null)
     const captionId = useId()
     const [still] = useState(reducedMotion)
+    const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
     const [started, setStarted] = useState(false)
     const [blocked, setBlocked] = useState(false)
+    const [idle, setIdle] = useState(false)
     const [now, setNow] = useState(0)
     const userPaused = useRef(false)
     const autoPausing = useRef(false)
+    const autoPlaying = useRef(false)
+    const manual = useRef(false)
+
+    useEffect(() => {
+        const el = frameRef.current
+        if (!el || typeof IntersectionObserver === 'undefined') return undefined
+        const io = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { setNear(true); io.disconnect() }
+        }, { rootMargin: '800px 0px' })
+        io.observe(el)
+        return () => io.disconnect()
+    }, [])
 
     useEffect(() => {
         const v = ref.current
         if (!v) return undefined
         v.muted = true
         if (still || typeof IntersectionObserver === 'undefined') return undefined
-        const io = new IntersectionObserver(([e]) => {
-            if (e.intersectionRatio >= 0.5) {
-                if (v.paused && !userPaused.current) v.play()?.catch(() => setBlocked(true))
-            } else if (!v.paused) {
-                autoPausing.current = true
-                v.pause()
-            }
-        }, { threshold: [0, 0.5] })
+        const entry = {
+            ratio: 0,
+            set(on) {
+                if (on) {
+                    setIdle(false)
+                    if (v.paused && !userPaused.current) {
+                        autoPlaying.current = true
+                        v.play()?.catch(() => { autoPlaying.current = false; setBlocked(true) })
+                    }
+                } else {
+                    setIdle(entry.ratio >= 0.5)
+                    if (!v.paused && !manual.current) { autoPausing.current = true; v.pause() }
+                }
+            },
+        }
+        autoClips.set(v, entry)
+        const io = new IntersectionObserver(([e]) => { entry.ratio = e.intersectionRatio; arbitrate() }, { threshold: [0, 0.25, 0.5, 0.75, 1] })
         io.observe(v)
-        return () => io.disconnect()
+        return () => { io.disconnect(); autoClips.delete(v); arbitrate() }
     }, [still])
 
     const play = (at) => {
@@ -171,11 +222,19 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
         if (!v) return
         if (typeof at === 'number') v.currentTime = at
         userPaused.current = false
+        manual.current = true
         v.play()?.catch(() => {})
+    }
+    const onPlay = () => {
+        if (!autoPlaying.current) manual.current = true
+        autoPlaying.current = false
+        userPaused.current = false
+        setStarted(true)
+        setIdle(false)
     }
     const onPause = () => {
         if (autoPausing.current) autoPausing.current = false
-        else if (!ref.current?.ended) userPaused.current = true
+        else if (!ref.current?.ended) { userPaused.current = true; manual.current = false }
     }
     const onTime = () => {
         const v = ref.current
@@ -188,9 +247,9 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
 
     return (
         <figure className={styles.clip}>
-            <div className={`${styles.frame} ${styles.clipFrame} ${clip.dark ? styles.frameDark : ''}`} style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
+            <div ref={frameRef} className={`${styles.frame} ${styles.clipFrame} ${clip.dark ? styles.frameDark : ''} ${clip.split ? styles.clipSplit : ''}`} style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
                 {/* Before the video in the DOM so Tab reaches Play first; it is positioned over the frame. */}
-                {!started && (still || blocked) && (
+                {!started && (still || blocked || idle) && (
                     <button type="button" className={styles.clipPlay} onClick={() => play()}>
                         <span className={styles.clipPlayIcon} aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
@@ -198,10 +257,9 @@ function Clip({ clip, loop = true, onEnded, onProgress }) {
                         Play<span className={styles.srOnly}>: {clip.name}</span>
                     </button>
                 )}
-                <video ref={ref} controls muted playsInline preload="none" loop={loop} poster={media(clip.poster)}
+                <video ref={ref} controls muted playsInline preload="none" loop={loop} poster={near ? media(clip.poster) : undefined}
                     width={clip.w} height={clip.h} aria-label={`${clip.name}. Silent screen recording.`} aria-describedby={captionId}
-                    onPlay={() => { userPaused.current = false; setStarted(true) }} onPause={onPause}
-                    onEnded={onEnded} onTimeUpdate={onTime}>
+                    onPlay={onPlay} onPause={onPause} onEnded={onEnded} onTimeUpdate={onTime}>
                     <source src={media(clip.src)} type="video/mp4" />
                 </video>
             </div>
@@ -272,16 +330,17 @@ function ClipTabs({ set, id }) {
 
 function Clips({ set, id }) {
     const [main, ...rest] = set.items
+    // Two-window recordings are very wide and use the full column; ordinary 16:9 clips are kept narrower.
+    const wide = main.w / main.h > 2
     return (
         <div className={styles.clipBlock}>
             <h3 className={styles.subhead}>{set.title}</h3>
-            {set.intro && <p className={styles.subLede}>{set.intro}</p>}
-            {set.type === 'tabs' ? <ClipTabs set={set} id={`${id}-clips`} /> : (
-                <>
-                    <Clip clip={main} />
-                    {rest.length > 0 && <div className={styles.clipPair}>{rest.map((c) => <Clip key={c.src} clip={c} />)}</div>}
-                </>
-            )}
+            {set.intro && <p className={`${styles.subLede} ${set.introNarrow ? styles.wideOnly : ''}`}>{set.intro}</p>}
+            {set.introNarrow && <p className={`${styles.subLede} ${styles.narrowOnly}`}>{set.introNarrow}</p>}
+            <div className={wide ? undefined : styles.visual}>
+                {set.type === 'tabs' ? <ClipTabs set={set} id={`${id}-clips`} /> : <Clip clip={main} />}
+            </div>
+            {set.type !== 'tabs' && rest.length > 0 && <div className={styles.clipPair}>{rest.map((c) => <Clip key={c.src} clip={c} />)}</div>}
             {set.note && <p className={styles.clipNote}>{set.note}</p>}
         </div>
     )
@@ -297,19 +356,6 @@ function Terms({ terms }) {
                 ))}
             </dl>
         </div>
-    )
-}
-
-function Proof({ items }) {
-    return (
-        <ul className={styles.proof} aria-label="Proof">
-            {items.map((p) => (
-                <li key={p}>
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {p}
-                </li>
-            ))}
-        </ul>
     )
 }
 
@@ -339,29 +385,23 @@ function Story({ story }) {
     )
 }
 
-function AgentsExtras() {
+function Upgrades() {
     return (
-        <>
-            <div className={styles.recordBlock}>
-                <h3 className={styles.subhead}>The record</h3>
-                <RecordChart />
-            </div>
-            <div className={styles.upgradesBlock}>
-                <h3 id="upgrades-title" className={styles.subhead}>Twelve upgrades to how I work</h3>
-                <p className={styles.subLede}>Each one fixed a problem I hit. The numbers match the dots under the chart.</p>
-                <ol className={styles.upgrades} aria-labelledby="upgrades-title">
-                    {upgrades.map(([mi, d, name, what, why], k) => (
-                        <li key={name}>
-                            <span className={styles.upNum} aria-hidden="true">{k + 1}</span>
-                            <div>
-                                <p className={styles.upHead}><strong>{name}</strong> <span className={styles.upDate}>{record.months[mi].replace(' ', ` ${d}, `)}</span></p>
-                                <p>{what} <span className={styles.upWhy}>{why}</span></p>
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        </>
+        <div className={styles.upgradesBlock}>
+            <h3 id="upgrades-title" className={styles.subhead}>Twelve upgrades to how I work</h3>
+            <p className={styles.subLede}>Each one fixed a problem I hit. The numbers match the dots under the chart.</p>
+            <ol className={styles.upgrades} aria-labelledby="upgrades-title">
+                {upgrades.map(([mi, d, name, what, why], k) => (
+                    <li key={name}>
+                        <span className={styles.upNum} aria-hidden="true">{k + 1}</span>
+                        <div>
+                            <p className={styles.upHead}><strong>{name}</strong> <span className={styles.upDate}>{record.months[mi].replace(' ', ` ${d}, `)}</span></p>
+                            <p>{what} <span className={styles.upWhy}>{why}</span></p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+        </div>
     )
 }
 
@@ -411,13 +451,12 @@ function Quotes() {
     )
 }
 
-function CrossLink({ link }) {
+function CrossLink({ link, goTo }) {
     return (
         <p className={styles.crossLink}>
             <span>{link.text}</span>
-            <a href="#/sci" onClick={(e) => { e.preventDefault(); jumpTo(link.to) }}>
-                {link.label}
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <a href={`#/sci/${link.to}`} onClick={(e) => { e.preventDefault(); goTo(link.to) }}>
+                {link.label} <Arrow />
             </a>
         </p>
     )
@@ -459,11 +498,13 @@ function Compare({ pairs }) {
     )
 }
 
+const RUN_NOTE = 'From the run of November 30, 2026, for the weeks of November 16 and 23. Nothing here is invented; identifiers are hidden.'
+
 function WeeklyVisuals({ w }) {
     return (
         <div className={styles.weeklyBlock}>
             <h3 className={styles.subhead}>One real run, shown</h3>
-            <p className={styles.subLede}>From the run of November 30, 2026, for the weeks of November 16 and 23. Nothing here is invented; identifiers are hidden.</p>
+            <p className={styles.subLede}>{RUN_NOTE}</p>
             <div className={styles.weeklyGrid}>
                 <div>
                     <h4 className={styles.miniHead}>1 · It reads the week</h4>
@@ -486,87 +527,186 @@ function WeeklyVisuals({ w }) {
     )
 }
 
-function Part({ s, index }) {
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+// The full screenshots and clips for a part. They open with "More detail".
+function Visuals({ s }) {
+    if (s.id === 'agents') {
+        return (
+            <>
+                <div className={styles.recordBlock}>
+                    <h3 className={styles.subhead}>The record</h3>
+                    <RecordChart />
+                </div>
+                <Upgrades />
+            </>
+        )
+    }
+    if (s.weekly) return <WeeklyVisuals w={s.weekly} />
+    if (s.clips) return <Clips set={s.clips} id={s.id} />
+    if (s.shots) return <div className={s.shots.options[0].w / s.shots.options[0].h > 2 ? undefined : styles.visual}><ShotSwitcher shots={s.shots} /></div>
+    return null
+}
+
+// The one proof image a part keeps on screen while its detail is closed. Pressing it opens the detail.
+const PROOF = {
+    plan: { src: 'plan-filled.webp', text: 'See the study it pre-filled' },
+    poster: { src: 'poster-forest.webp', text: 'See one poster in three color schemes' },
+    weekly: { src: 'weekly-pair-move-a-study-after.webp', text: 'See one real run' },
+    agents: { src: 'agents-batch.webp', text: 'See the record and one batch of fixes' },
+}
+function proofOf(s) {
+    if (PROOF[s.id]) return { ...PROOF[s.id], clip: false }
+    return { src: s.clips.items[0].poster, text: s.clips.title, clip: true }
+}
+
+// A part fits on about one screen: the lede, the diagram with three decisions, and one proof.
+// "More detail" opens every step, the screenshots and clips, the journey and the rest.
+function Part({ s, index, open, onToggle, goTo }) {
     const isAgents = s.id === 'agents'
+    const detailId = `${s.id}-detail`
+    const steps = s.diagram.steps.length
+    const proof = proofOf(s)
+    const detailRef = useRef(null)
+    const showVisuals = useRef(false)
+    // Opening from the proof image goes straight to the screenshots and clips.
+    useEffect(() => {
+        if (!open || !showVisuals.current) return
+        showVisuals.current = false
+        detailRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' })
+        detailRef.current?.focus({ preventScroll: true })
+    }, [open])
     return (
         <section id={s.id} className={styles.part} aria-labelledby={`${s.id}-title`}>
             <header className={styles.partHead}>
                 <span className={styles.partNum} aria-hidden="true">{index + 1}</span>
                 <div>
                     <h2 id={`${s.id}-title`} tabIndex={-1} className={styles.partTitle}>
-                        <span className={styles.srOnly}>Part {index + 1}: </span>{s.title}
+                        <span className={styles.srOnly}>Part {index + 1}: </span>
+                        {s.chapter && <span className={styles.chapter}>{s.chapter}<span className={styles.srOnly}>: </span></span>}
+                        {s.title}
                     </h2>
                     <p className={styles.role}>{s.role}</p>
                 </div>
                 <div className={styles.lede}>
                     {s.lede.map((p) => <p key={p}>{p}</p>)}
+                    <p className={styles.proofLine}>{s.proofLine}</p>
                     {s.why && (
                         <div className={styles.partWhy}>
-                            <h3 className={styles.partWhyLabel}>Why I did it this way</h3>
+                            <h3 className={styles.partWhyLabel}>The decision that mattered</h3>
                             <p>{s.why}</p>
                         </div>
                     )}
                 </div>
             </header>
 
-            {s.link && <CrossLink link={s.link} />}
-
-            {isAgents && <AgentsExtras />}
+            {s.link && <CrossLink link={s.link} goTo={goTo} />}
 
             <div className={styles.howBlock}>
-                <h3 className={styles.subhead}>How it works</h3>
-                <ArchFlow diagram={s.diagram} sectionId={s.id} />
+                <ArchFlow diagram={s.diagram} sectionId={s.id} decisions={s.decisions} open={open}>
+                    <div className={styles.moreRow}>
+                        {!open && (
+                            <button type="button" className={styles.proofThumb} onClick={() => { showVisuals.current = true; onToggle() }}>
+                                <span className={styles.proofImage}>
+                                    <img src={media(proof.src)} alt="" width="168" height="105" loading="lazy" decoding="async" />
+                                    {proof.clip && <span className={styles.proofPlay} aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>}
+                                </span>
+                                <span className={styles.proofText}><span className={styles.real}>{proof.clip ? 'Real screen · clip' : 'Real screen'}</span>{proof.text}</span>
+                            </button>
+                        )}
+                        <button type="button" className={styles.moreButton} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
+                            {open ? 'Less detail' : `More detail: all ${COUNT[steps] || steps} steps and the journey`}
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </button>
+                    </div>
+                </ArchFlow>
             </div>
 
-            {s.rules && (
-                <div className={styles.tableBlock}>
-                    <table className={styles.dataTable}>
-                        <caption>{s.rules.caption}</caption>
-                        <thead><tr><th scope="col">Editor</th><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
-                        <tbody>{s.rules.rows.map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody>
-                    </table>
-                </div>
-            )}
+            <div id={detailId} ref={detailRef} tabIndex={-1} className={styles.detail} hidden={!open}>
+                {open && (
+                    <>
+                        <Visuals s={s} />
+                        <Journey beats={s.journey} id={s.id} />
 
-            {/* Clips that show the rules table in action sit right under it. */}
-            {s.clips && s.rules && <Clips set={s.clips} id={s.id} />}
+                        {s.rules && (
+                            <div className={styles.tableBlock}>
+                                <table className={styles.dataTable}>
+                                    <caption>{s.rules.caption}</caption>
+                                    <thead><tr><th scope="col">Editor</th><th scope="col">Rule</th><th scope="col">Why</th></tr></thead>
+                                    <tbody>{s.rules.rows.map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody>
+                                </table>
+                            </div>
+                        )}
 
-            <Journey beats={s.journey} id={s.id} />
+                        {(s.story || s.results || s.terms) && (
+                            <div className={styles.notesRow}>
+                                {s.terms && <Terms terms={s.terms} />}
+                                {s.results && (
+                                    <div className={styles.tableBlock}>
+                                        <table className={styles.dataTable}>
+                                            <caption>{s.results.caption}</caption>
+                                            <thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                                            <tbody>{s.results.rows.map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td className={styles.after}>{r[2]}</td></tr>)}</tbody>
+                                        </table>
+                                    </div>
+                                )}
+                                {s.story && <Story story={s.story} />}
+                            </div>
+                        )}
 
-            {(s.story || s.results || s.terms) && (
-                <div className={styles.notesRow}>
-                    {s.terms && <Terms terms={s.terms} />}
-                    {s.results && (
-                        <div className={styles.tableBlock}>
-                            <table className={styles.dataTable}>
-                                <caption>{s.results.caption}</caption>
-                                <thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
-                                <tbody>{s.results.rows.map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td className={styles.after}>{r[2]}</td></tr>)}</tbody>
-                            </table>
-                        </div>
-                    )}
-                    {s.story && <Story story={s.story} />}
-                </div>
-            )}
+                        {s.proofMore && <p className={styles.alsoLine}>{s.proofMore}</p>}
+                        {isAgents && <AgentsScreens />}
+                        {isAgents && <Quotes />}
 
-            {s.shots && <ShotSwitcher shots={s.shots} />}
-            {s.clips && !s.rules && <Clips set={s.clips} id={s.id} />}
-            {s.weekly && <WeeklyVisuals w={s.weekly} />}
-            {isAgents && <AgentsScreens />}
-            {isAgents && <Quotes />}
-
-            <Proof items={s.proof} />
+                        <button type="button" className={`${styles.moreButton} ${styles.lessButton}`} onClick={() => { onToggle(); jumpTo(s.id, true) }}>
+                            Less detail
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </button>
+                    </>
+                )}
+            </div>
         </section>
     )
 }
 
 export default function SciPage() {
+    const { part } = useParams()
+    const navigate = useNavigate()
+    const [openParts, setOpenParts] = useState(() => new Set())
+    const firstRun = useRef(true)
+
     useEffect(() => {
         const previous = document.title
         document.title = 'SCI engineering · John Choi'
-        window.scrollTo({ top: 0, behavior: 'instant' })
         return () => { document.title = previous }
     }, [])
+
+    // Each part has its own address (#/sci/billing). Arriving on one jumps straight to it; plain #/sci starts at the top.
+    useEffect(() => {
+        const arriving = firstRun.current
+        firstRun.current = false
+        if (!part || !sections.some((s) => s.id === part)) {
+            if (arriving) window.scrollTo({ top: 0, behavior: 'instant' })
+            return undefined
+        }
+        const frame = requestAnimationFrame(() => jumpTo(part, arriving))
+        return () => cancelAnimationFrame(frame)
+    }, [part])
+
+    const goTo = (id) => {
+        if (part === id) jumpTo(id)
+        else navigate(`/sci/${id}`)
+    }
+    const toggle = (id) => setOpenParts((prev) => {
+        const next = new Set(prev)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        return next
+    })
+    const openAgents = () => {
+        setOpenParts((prev) => new Set(prev).add('agents'))
+        goTo('agents')
+    }
 
     return (
         <div className={styles.page}>
@@ -581,44 +721,21 @@ export default function SciPage() {
 
             <main>
                 <header className={styles.hero}>
-                    <h1 className={styles.h1}>SCI engineering</h1>
-                    <div className={styles.heroCopy}>
-                        <p>
-                            SCI (Single Case Informatics) is a workspace for researchers who study one person at a time.
-                            Did this intervention help this person? They plan the study, record each session’s data, and turn it
-                            into graphs, tables and conference posters with their co-authors.
-                        </p>
-                        <p>Watch the tour first. Then see how I built it.</p>
-                    </div>
+                    <h1 className={styles.h1}>One of two engineers at SCI. I led six features, mostly by directing AI agents.</h1>
+                    <p className={styles.heroCopy}>
+                        SCI (Single Case Informatics) is a workspace for researchers who study one person at a time.{' '}
+                        <strong>Watch the 2-minute tour, then see how I built it.</strong>
+                    </p>
                 </header>
 
                 <ShowcaseVideo />
 
-                <DiveDeeper />
+                <AgentsSummary onMore={openAgents} />
+
+                <Intro goTo={goTo} />
 
                 <div className={styles.engineering}>
-                    <header className={styles.engHead}>
-                        <h2 id="engineering-title" tabIndex={-1} className={styles.engTitle}>How I built it</h2>
-                        <p className={styles.engLede}>
-                            Eight parts, in the same order as the video: one study from plan to help, then the weekly run that keeps
-                            the help center right, then how I work with agents. Each has a diagram, step by step. Then the journey:
-                            the problem, what I tried, what changed, the decision and the result.
-                        </p>
-                    </header>
-                    <nav aria-label="Parts on this page">
-                        <ol className={styles.toc}>
-                            {sections.map((s, i) => (
-                                <li key={s.id}>
-                                    <a href="#/sci" onClick={(e) => { e.preventDefault(); jumpTo(s.id) }}>
-                                        <span className={styles.tocNum} aria-hidden="true">{i + 1}</span>
-                                        <span className={styles.tocText}><span className={styles.tocTitle}>{s.title}</span><span className={styles.tocSub}>{s.summary}</span></span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ol>
-                    </nav>
-
-                    {sections.map((s, i) => <Part key={s.id} s={s} index={i} />)}
+                    {sections.map((s, i) => <Part key={s.id} s={s} index={i} open={openParts.has(s.id)} onToggle={() => toggle(s.id)} goTo={goTo} />)}
                 </div>
 
                 <section className={styles.close} aria-labelledby="close-title">

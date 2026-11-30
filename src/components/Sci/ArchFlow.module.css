@@ -1,40 +1,53 @@
 .flow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
-.figure { position: sticky; top: 24px; margin: 0; background: var(--sci-panel); border: 1px solid var(--sci-line); border-radius: 18px; padding: 18px 18px 14px; }
+.flowWide { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.figure { position: sticky; top: 20px; margin: 0; background: var(--sci-panel); border: 1px solid var(--sci-line); border-radius: 18px; padding: 18px 18px 14px; }
 .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
 .figTitle { font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 500; color: var(--sci-ink); letter-spacing: -.01em; }
 .hint { font-size: 13px; color: var(--sci-muted); }
-.svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 140px); font-family: "Roboto", sans-serif; }
+/* Sizes are chosen so the smallest label is about 12 px on a 1440 px laptop screen; the cap keeps the whole diagram in view. */
+.svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 136px); font-family: "Roboto", sans-serif; }
 
 .lane { fill: var(--sci-lane); }
 .laneAlt { fill: var(--sci-lane-alt); }
-.laneLabel { font-family: "Outfit", sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; fill: var(--sci-muted); }
+.laneLabel { font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .06em; fill: var(--sci-muted); }
 
-.node rect, .nodeOn rect { fill: var(--sci-node); stroke: var(--sci-node-line); stroke-width: 1.2; transition: fill 260ms cubic-bezier(.22, 1, .36, 1), stroke 260ms, opacity 260ms; }
-.node { opacity: .55; transition: opacity 260ms cubic-bezier(.22, 1, .36, 1); }
-.nodeOn { opacity: 1; }
+/* Every node stays at full contrast. The active step is marked by its outline, fill and badge, not by dimming the rest. */
+.node rect, .nodeOn rect { fill: var(--sci-node); stroke: var(--sci-node-line); stroke-width: 1.2; transition: fill 260ms cubic-bezier(.22, 1, .36, 1), stroke 260ms; }
 .nodeOn rect { fill: var(--sci-node-on); stroke: var(--sci-accent); stroke-width: 2; }
-.nodeTitle { font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 600; fill: var(--sci-ink); }
-.nodeLine { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 10.5px; fill: var(--sci-muted); }
+.nodeTitle { font-family: "Outfit", sans-serif; font-size: 14.5px; font-weight: 600; fill: var(--sci-ink); }
+.nodeLine { font-size: 12px; fill: var(--sci-body); }
 .badge rect { fill: var(--sci-badge); stroke: var(--sci-node-line); stroke-width: 1; }
-.badge text { font-size: 11px; font-weight: 700; fill: var(--sci-ink); }
+.badge text { font-size: 11.5px; font-weight: 700; fill: var(--sci-ink); }
 .nodeOn .badge rect { fill: var(--sci-accent); stroke: var(--sci-accent); }
 .nodeOn .badge text { fill: var(--sci-on-accent); }
 
-.edge path, .edgeOn path { fill: none; stroke-width: 1.4; transition: stroke 260ms, opacity 260ms; }
+.edge path, .edgeOn path { fill: none; stroke-width: 1.4; transition: stroke 260ms; }
 .edge path { stroke: var(--sci-edge); }
 .edgeOn path { stroke: var(--sci-accent); stroke-width: 2.2; }
 .edge .back, .edgeOn .back { stroke-dasharray: 4 4; }
 .headOff { fill: var(--sci-edge); }
 .headOn { fill: var(--sci-accent); }
 .edgeLabel rect { fill: var(--sci-panel); }
-.edgeLabel text { font-size: 10.5px; fill: var(--sci-muted); }
-.edgeOn .edgeLabel text { fill: var(--sci-accent-text); font-weight: 600; }
+.edgeLabel text { font-size: 11.5px; fill: var(--sci-muted); }
+.edgeOn .edgeLabel text { fill: var(--sci-accent-text); font-weight: 700; }
 
 @media (prefers-reduced-motion: no-preference) {
     .edgeOn path:not(.back) { stroke-dasharray: 7 5; animation: flow 900ms linear infinite; }
     @keyframes flow { to { stroke-dashoffset: -12; } }
 }
 
+/* One-column diagram for phones */
+.vflow { display: none; list-style: none; margin: 0; padding: 0; }
+.vnode, .vnodeOn { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--sci-node-line); background: var(--sci-node); }
+.vnodeOn { border-color: var(--sci-accent); background: var(--sci-node-on); }
+.vtext { display: grid; min-width: 0; }
+.vtitle { font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 600; color: var(--sci-ink); line-height: 1.3; }
+.vline { font-size: 13.5px; color: var(--sci-body); line-height: 1.4; }
+.vlane { flex: 0 0 auto; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--sci-badge); color: var(--sci-ink); white-space: nowrap; }
+.vedge { margin: 4px 0 0 22px; padding: 3px 0 3px 14px; border-left: 2px solid var(--sci-edge); font-size: 13.5px; line-height: 1.45; color: var(--sci-body); }
+.vflow li + li { margin-top: 6px; }
+
+.sideHead { font-family: "Outfit", sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -.015em; margin: 0 0 10px; padding: 0 16px; color: var(--sci-ink); }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
 .step, .stepOn { border-top: 1px solid var(--sci-line); padding: 18px 16px 20px; border-radius: 0; transition: background-color 220ms; }
 .stepOn { background: var(--sci-step-on); border-radius: 12px; border-top-color: transparent; }
@@ -42,20 +55,32 @@
 .stepHead { margin: 0; font-size: inherit; }
 .stepButton { all: unset; box-sizing: border-box; display: flex; align-items: flex-start; gap: 12px; width: 100%; cursor: pointer; font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--sci-ink); letter-spacing: -.01em; min-height: 32px; border-radius: 8px; }
 .stepButton:focus-visible { outline: 2px solid var(--sci-accent); outline-offset: 4px; }
-.num { flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 700; border: 1px solid var(--sci-node-line); color: var(--sci-ink); background: var(--sci-badge); margin-top: -1px; transition: background-color 220ms, color 220ms; }
+.num { flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: "Roboto", sans-serif; font-size: 14px; font-weight: 700; border: 1px solid var(--sci-node-line); color: var(--sci-ink); background: var(--sci-badge); margin-top: -1px; transition: background-color 220ms, color 220ms; }
 .stepOn .num { background: var(--sci-accent); border-color: var(--sci-accent); color: var(--sci-on-accent); }
+.where { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0 40px; font-size: 12.5px; line-height: 1.4; }
+.where span { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--sci-line); color: var(--sci-muted); }
+.where .whereOn { border-color: var(--sci-accent); background: var(--sci-node-on); color: var(--sci-ink); font-weight: 500; }
 .body { margin: 8px 0 0 40px; color: var(--sci-body); font-size: 16px; line-height: 1.65; max-width: 62ch; }
 .why { margin: 12px 0 0 40px; padding: 12px 14px; background: var(--sci-why); border: 1px solid var(--sci-why-line); border-radius: 10px; font-size: 15px; line-height: 1.6; color: var(--sci-body); max-width: 62ch; }
 .whyLabel { display: block; font-family: "Outfit", sans-serif; font-weight: 600; font-size: 13.5px; color: var(--sci-accent-text); margin-bottom: 4px; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-@media (max-width: 959px) {
-    .flow { grid-template-columns: 1fr; }
-    .figure { position: static; padding: 14px 10px 10px; }
-    .svg { max-height: none; }
+@media (min-width: 1080px) {
+    .where { display: none; }
+}
+@media (max-width: 1079px) {
+    .flow, .flowWide { grid-template-columns: minmax(0, 1fr); }
+    .figure { position: static; padding: 14px 12px 12px; }
+    .svg { max-height: none; max-width: 560px; margin-inline: auto; }
+    .hintWide { display: none; }
+    .sideHead { padding: 0 4px; }
+}
+@media (max-width: 559px) {
+    .svg { display: none; }
+    .vflow { display: block; }
 }
 @media (max-width: 520px) {
-    .body, .why { margin-left: 0; }
+    .body, .why, .where { margin-left: 0; }
     .step, .stepOn { padding: 16px 12px 18px; }
     .stepButton { font-size: 18px; }
 }
@@ -69,7 +94,6 @@
     .edgeOn path { stroke: Highlight; }
     .headOff { fill: CanvasText; }
     .headOn { fill: Highlight; }
-    .node { opacity: 1; }
-    .stepOn { outline: 2px solid Highlight; }
+    .vnodeOn, .stepOn { outline: 2px solid Highlight; }
     .num { forced-color-adjust: auto; }
 }

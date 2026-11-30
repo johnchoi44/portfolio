@@ -9,7 +9,7 @@
 .barOn { fill: var(--sci-series-1); stroke: var(--sci-ink); stroke-width: 1.5; }
 .line { fill: none; stroke: var(--sci-series-2); stroke-width: 2; stroke-linejoin: round; }
 .dot { fill: var(--sci-series-2); stroke: var(--sci-panel); stroke-width: 2; }
-.direct { fill: var(--sci-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.direct { fill: var(--sci-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cross { stroke: var(--sci-muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .marker circle { fill: var(--sci-badge); stroke: var(--sci-node-line); stroke-width: 1; }
 .marker text { fill: var(--sci-ink); font-weight: 700; }
