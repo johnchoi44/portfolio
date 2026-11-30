@@ -189,12 +189,12 @@ export const sections = [
     },
     {
         id: 'figures',
-        title: 'Ask AI to edit figures',
-        role: 'Graph and poster AI: mine · Table AI: I led it',
+        title: 'The AI Editor',
+        role: 'Graph and poster AI Editor: mine · Table: I led it',
         summary: 'Type the change you want; keep it or undo it.',
         lede: [
-            'Research graphs, tables and posters have hundreds of settings. Researchers type the change they want, see the before and after, and keep it or undo it.',
-            'Graphs, tables and posters share one design: the AI picks from a menu of the app’s own actions, and code applies them.',
+            'Research graphs, tables and posters have hundreds of settings. With the AI Editor, a researcher types the change she wants, sees the before and after, and keeps it or undoes it.',
+            'The poster, table and graph editors each have the AI Editor. In all three, the AI picks from a menu of the editor’s own actions, and code applies them.',
         ],
         diagram: {
             title: 'The AI may press the app’s buttons, never draw on the page',
@@ -244,10 +244,10 @@ export const sections = [
         },
         journey: [
             { label: 'The problem', text: 'Hundreds of settings per figure. Researchers should not have to hunt through menus to change one.' },
-            { label: 'Where I started', text: 'Graphs were the hardest figure, so I designed their AI editor first, in September 2025: choose actions, don’t write code, with a test page for each action.' },
+            { label: 'Where I started', text: 'Graphs were the hardest figure, so I designed their AI Editor first, in September 2025: choose actions, don’t write code, with a test page for each action.' },
             { label: 'What changed', text: 'I logged every request (request, context, model, cost) and built a benchmark that scores answers field by field to compare models. Then 42 more graph actions, each with its own test data.' },
             { label: 'The decision', text: 'Check before drawing (October 2025). That graph design became the template for the table and poster editors.' },
-            { label: 'The result', text: 'The graph editor shipped in October 2025 with “change cards” listing every setting that changed. Since September 2026 it runs on a teammate’s newer agent loop.' },
+            { label: 'The result', text: 'The graph’s AI Editor shipped in October 2025 with “change cards” listing every setting that changed. Since September 2026 it runs on a teammate’s newer agent loop.' },
         ],
         clips: {
             type: 'lead',
@@ -255,40 +255,41 @@ export const sections = [
             items: [
                 {
                     src: 'ai-poster.mp4', poster: 'ai-poster-poster.webp', w: 1600, h: 900,
-                    name: 'Poster AI editor: add a bullet, review it, reject it',
-                    caption: 'Poster: Riley asks “Add a bullet to the Conclusion: sessions took about 10 minutes a day.” The AI adds it and lists the change as original vs. proposed. Reject puts the text back exactly. Typing and the AI’s wait are sped up.',
+                    name: 'Poster AI Editor: add a bullet, review it, reject it',
+                    caption: 'Poster: Riley asks the AI Editor (the Ask AI button on posters) “Add a bullet to the Conclusion: sessions took about 10 minutes a day.” The AI adds it and lists the change as original vs. proposed. Reject puts the text back exactly. Typing and the AI’s wait are sped up.',
                 },
                 {
                     src: 'ai-table.mp4', poster: 'ai-table-poster.webp', w: 1600, h: 900,
-                    name: 'Table AI editor: round values, apply, undo',
-                    caption: 'Table: “Round all values to one decimal place.” The proposal marks the three changed columns, 2 decimals → 1. Apply changes turns 100.00 into 100.0, and Undo brings the decimals back.',
+                    name: 'Table AI Editor: round values, apply, undo',
+                    caption: 'Table: in the table’s AI Editor, “Round all values to one decimal place.” The proposal marks the three changed columns, 2 decimals → 1. Apply changes turns 100.00 into 100.0, and Undo brings the decimals back.',
                 },
                 {
                     src: 'ai-graph.mp4', poster: 'ai-graph-poster.webp', w: 1600, h: 900,
-                    name: 'Graph AI editor: rename the y-axis, then undo',
-                    caption: 'Graph: “Change the y-axis title to Words read correctly per minute.” The title changes on the graph, the reply shows what it was and what it is now, and Undo restores it.',
+                    name: 'Graph AI Editor: rename the y-axis, then undo',
+                    caption: 'Graph: in the graph’s AI Editor, “Change the y-axis title to Words read correctly per minute.” The title changes on the graph, the reply shows what it was and what it is now, and Undo restores it.',
                 },
             ],
-            note: 'All three editors work the same way for the researcher: the AI picks from a menu of the editor’s own typed actions, you see exactly what changed, and you can reject or undo it. The poster and table follow the path in the diagram above. The graph AI now runs on a teammate’s newer agent loop: it can read the figure and re-plan before it finishes, but it still edits only through the graph’s typed actions, checked before drawing.',
+            note: 'The AI Editor works the same way for the researcher in all three: the AI picks from a menu of the editor’s own typed actions, you see exactly what changed, and you can reject or undo it. The poster and table follow the path in the diagram above. The graph AI now runs on a teammate’s newer agent loop: it can read the figure and re-plan before it finishes, but it still edits only through the graph’s typed actions, checked before drawing.',
         },
-        proof: ['Graph AI editor v1: designed and built by me', 'Poster AI editor: every commit mine', 'Table AI editor: I led it', 'AI edits work alongside live co-authors', 'Review cards built for screen-reader users'],
+        proof: ['Graph AI Editor v1: designed and built by me', 'Poster AI Editor: every commit mine', 'Table AI Editor: I led it', 'AI edits work alongside live co-authors', 'Review cards built for screen-reader users'],
     },
     {
         id: 'poster',
         title: 'Poster studio',
         role: 'I led it',
-        summary: 'The AI drafts a conference poster from the study.',
+        summary: 'The AI drafts the poster; the researcher finishes it inside SCI.',
         lede: [
-            'Researchers used to rebuild a conference poster by hand in PowerPoint or Canva, and again each time the data changed.',
-            'In SCI, the AI drafts the poster from the study. Then the researcher edits it like a design tool: drag, resize, restyle, export.',
+            'Researchers used to export their graphs and rebuild a conference poster by hand in PowerPoint or Canva. When the data changed, they did it again.',
+            'In SCI they don’t need an outside tool. The AI drafts the poster from the study, and the researcher finishes it right inside SCI: drag, resize, restyle, crop and export.',
         ],
+        why: 'Researchers already know how to edit in Canva and PowerPoint. If our editor felt like a clunky internal tool, they would go back to those apps. So I brought that editing experience into SCI. The editor started as a teammate’s prototype. I turned it into a full editor and added the tools people expect: groups, layers, rotation and crop.',
         diagram: {
             title: 'What happens when you recolor a poster',
             summary: 'An edit in the browser becomes a small operation that knows its own undo. It waits in a browser outbox, goes to the sync server, and is folded into snapshots in the database. AI edits arrive as operations on the same path.',
             lanes: APP_LANES,
             nodes: [
                 { id: 'edit', lane: 'b', row: 0, title: 'You edit', lines: ['drag · type · recolor'] },
-                { id: 'ai', lane: 's', row: 0, title: 'AI editor', lines: ['sends operations'] },
+                { id: 'ai', lane: 's', row: 0, title: 'AI Editor', lines: ['sends operations'] },
                 { id: 'op', lane: 'b', row: 1, title: 'Operation', lines: ['do + its undo'] },
                 { id: 'outbox', lane: 'b', row: 2, title: 'Browser outbox', lines: ['IndexedDB'] },
                 { id: 'sync', lane: 's', row: 2, title: 'Sync server', lines: ['one per poster'] },
@@ -317,7 +318,7 @@ export const sections = [
                 { n: 5, nodes: ['snap'], title: 'Folded into snapshots', body: 'The database keeps a compact copy of the poster, not every step forever.' },
                 {
                     n: 6, nodes: ['ai', 'op'], title: 'AI edits use the same path',
-                    body: 'When you ask the AI for a change, it arrives as operations too. Reject runs the inverses, so the poster goes back exactly, even while a co-author is editing.',
+                    body: 'When you ask the AI Editor for a change, it arrives as operations too. Reject runs the inverses, so the poster goes back exactly, even while a co-author is editing.',
                 },
             ],
         },
@@ -326,7 +327,7 @@ export const sections = [
             { label: 'The obvious way', text: 'Save the whole poster after every change. That is slow, and a browser crash loses work.' },
             { label: 'What changed', text: 'I saved changes instead: small operations that know their inverse, queued in the browser and folded into snapshots.' },
             { label: 'The decision', text: 'Nothing is destroyed. Even a crop is stored as fractions of the original figure, not pixels, so it can always be undone. I wrote this up as the project’s first architecture decision record (a short document that records a design choice and why).' },
-            { label: 'The result', text: 'Groups, layers, lock and exact inches work like a design tool. Graphs and tables stay linked to the study, not pasted in as images.' },
+            { label: 'The result', text: 'Researchers finish their poster in SCI with editing tools they already know. Graphs and tables stay linked to the study, not pasted in as images.' },
         ],
         shots: {
             label: 'Color scheme',
@@ -337,7 +338,7 @@ export const sections = [
                 { label: 'Clinical slate', src: 'poster-slate.webp', w: 1300, h: 603, alt: 'The same poster recolored with a dark navy title band.' },
             ],
         },
-        proof: ['83% of the poster editor’s commits are mine', '89% of its save-and-sync engine’s commits', 'Poster AI editor: all mine', 'Written decision record: non-destructive crop'],
+        proof: ['83% of the poster editor’s commits are mine', '89% of its save-and-sync engine’s commits', 'Groups, layers, rotation and crop: added by me', 'Poster AI Editor: all mine', 'Written decision record: non-destructive crop'],
     },
     {
         id: 'billing',
@@ -451,18 +452,18 @@ export const sections = [
         summary: 'Answers only from the help articles, with sources.',
         link: { to: 'weekly', label: 'See the weekly help-center run', text: 'An agent keeps these articles in step with the product every week, and a person approves. This is why the chat stays right.' },
         lede: [
-            'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. Money and account questions go to a person.',
-            'The articles it reads come from the help center, which I also built: the public site of how-to guides, with categories, search and screenshots. An agent keeps it up to date every week.',
+            'The in-app help chat answers how-to questions only from the official help articles, and links the one it used. If it can’t help, or only our team can do what you ask, it points you to our team.',
+            'I also built the help center it reads from: the public site of how-to guides, with categories, search and screenshots. It covers every major feature of SCI, and an agent keeps it up to date every week.',
         ],
         diagram: {
             title: 'Every answer is checked against what was actually read',
-            summary: 'A question from the browser goes to a router on our servers. Refund and account questions are handed to a person. How-to questions use read and search tools over the help center articles. Citations are checked on the server against the pages actually read before the answer returns with a source link. A weekly agent run updates the help center.',
+            summary: 'A question from the browser goes to a router on our servers. Requests only our team can act on, such as refunds, get a contact card for our team. How-to questions use read and search tools over the help center articles. Citations are checked on the server against the pages actually read before the answer returns with a source link. When the chat can’t answer well, it shows the same contact card. A weekly agent run updates the help center.',
             lanes: APP_LANES,
             nodes: [
                 { id: 'q', lane: 'b', row: 0, title: 'Question', lines: ['+ plan, seat, role'] },
                 { id: 'router', lane: 's', row: 1, title: 'Router', lines: ['4 kinds'] },
                 { id: 'llm', lane: 'd', row: 1, title: 'Language model', lines: ['sorts · answers'] },
-                { id: 'human', lane: 'b', row: 2, title: 'Hand off', lines: ['to a person'] },
+                { id: 'human', lane: 'b', row: 2, title: 'Our team', lines: ['contact card'] },
                 { id: 'tools', lane: 's', row: 2, title: 'Read · search', lines: ['fixed sequence'] },
                 { id: 'hc', lane: 'd', row: 2, title: 'Help center', lines: ['articles'] },
                 { id: 'cite', lane: 's', row: 3, title: 'Citation check', lines: ['only what was read'] },
@@ -472,7 +473,7 @@ export const sections = [
             edges: [
                 { from: 'q', to: 'router', label: 'question', step: 1 },
                 { from: 'router', to: 'llm', label: 'sort', step: 2, both: true },
-                { from: 'router', to: 'human', label: 'refund, account', step: 3, turn: 'target' },
+                { from: 'router', to: 'human', label: 'needs our team', step: 3, turn: 'target' },
                 { from: 'router', to: 'tools', label: 'how-to', step: 4 },
                 { from: 'tools', to: 'hc', label: 'read', step: 4 },
                 { from: 'tools', to: 'cite', label: '', step: 5 },
@@ -487,8 +488,8 @@ export const sections = [
                     why: 'Before launch, the router had to score at least 95% on hundreds of labelled questions. It scored 97.6%.',
                 },
                 {
-                    n: 3, nodes: ['router', 'human'], title: 'Money and accounts go to a person',
-                    body: 'Refunds and account deletion always reach a person. A backup rule applies even if the sorting step fails.',
+                    n: 3, nodes: ['router', 'human'], title: 'Some requests need our team',
+                    body: 'Some things only our team can do, such as refunds, account deletion or privacy requests. The chat doesn’t guess. It shows a contact card at once: our Discord, or a pre-filled email with a reference ID (a code that lets the team find the conversation). There is no live transfer. A keyword backup rule catches these requests even if the sorting step fails.',
                     why: 'These are the questions where a wrong guess costs the most trust, so they leave the AI path entirely.',
                 },
                 {
@@ -496,7 +497,7 @@ export const sections = [
                     body: 'Read and search tools fetch help articles. Complex questions follow a fixed, read-only sequence.',
                     why: 'Support only reads data. An agent loop exists to make writes safe, so a fixed sequence is simpler and enough.',
                 },
-                { n: 5, nodes: ['cite', 'ans'], title: 'Answer with checked sources', body: 'Every cited article is checked on the server against what was actually read. Anything else is removed.' },
+                { n: 5, nodes: ['cite', 'ans'], title: 'Answer with checked sources', body: 'Every cited article is checked on the server against what was actually read. Anything else is removed. If the help center has no answer, or the answer is weak, the chat says so and shows the same contact card.' },
                 {
                     n: 6, nodes: ['weekly', 'hc'], title: 'Keep the articles true',
                     body: 'Every week an agent reads the week’s merged changes, updates the articles users would notice, retakes screenshots, and opens one pull request for a person to review. The next part shows how.',
@@ -526,7 +527,7 @@ export const sections = [
                 {
                     tab: 'Help chat', src: 'help-chat.mp4', poster: 'help-chat-poster.webp', w: 1600, h: 900,
                     name: 'Help chat inside the graph editor: a how-to question, then a refund request',
-                    caption: 'Help chat: inside the graph editor, a demo user asks “How do I add phase change lines?” The answer comes in three steps and cites its source, the article “Phases on a graph”. Then “I was charged twice and want a refund” gets no AI guess: a card hands it to the team. Live AI answers; the waits are sped up and the team’s address is blurred.',
+                    caption: 'Help chat: inside the graph editor, a demo user asks “How do I add phase change lines?” The answer comes in three steps and cites its source, the article “Phases on a graph”. Then “I was charged twice and want a refund” gets no AI guess: a card says “This one needs our team.” and offers Discord or email. Live AI answers; the waits are sped up and the team’s address is blurred.',
                 },
                 {
                     tab: 'Help center', src: 'help-center.mp4', poster: 'help-center-poster.webp', w: 1280, h: 720,
@@ -535,7 +536,7 @@ export const sections = [
                 },
             ],
         },
-        proof: ['All of the support chat, its prompts and its eval set: mine', 'The help center it reads from: built by me', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
+        proof: ['All of the support chat, its prompts and its eval set: mine', 'The help center: built by me, covering every major feature', '401 labelled questions', '97.6% routing on a 334-question run', 'Wrong “can’t” answers: 5 of 5 → 0 of 5'],
     },
     {
         id: 'weekly',

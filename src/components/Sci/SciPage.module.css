@@ -132,8 +132,11 @@
 .partTitle:focus { outline: none; }
 .role { margin-top: 12px; display: inline-block; font-size: 13.5px; color: var(--sci-ink); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--sci-node-line); background: var(--sci-badge); }
 .lede { color: var(--sci-body); max-width: 60ch; }
-.lede p + p { margin-top: 12px; }
-.lede p:first-child { color: var(--sci-ink); font-size: 19px; line-height: 1.55; }
+.lede > p + p { margin-top: 12px; }
+.lede > p:first-child { color: var(--sci-ink); font-size: 19px; line-height: 1.55; }
+.partWhy { margin-top: 20px; padding: 16px 18px; background: var(--sci-why); border: 1px solid var(--sci-why-line); border-radius: 12px; }
+.partWhyLabel { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--sci-accent-text); margin: 0 0 6px; }
+.partWhy p { color: var(--sci-ink); font-size: 16px; line-height: 1.6; }
 .subhead { font-size: 22px; font-weight: 500; letter-spacing: -.015em; margin: 0 0 20px; }
 .subLede { color: var(--sci-muted); margin: -10px 0 20px; font-size: 15px; }
 .howBlock, .journeyBlock, .recordBlock, .upgradesBlock, .quotesBlock { margin-top: clamp(40px, 6vw, 64px); }

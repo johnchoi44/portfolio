@@ -500,6 +500,12 @@ function Part({ s, index }) {
                 </div>
                 <div className={styles.lede}>
                     {s.lede.map((p) => <p key={p}>{p}</p>)}
+                    {s.why && (
+                        <div className={styles.partWhy}>
+                            <h3 className={styles.partWhyLabel}>Why I did it this way</h3>
+                            <p>{s.why}</p>
+                        </div>
+                    )}
                 </div>
             </header>
 
