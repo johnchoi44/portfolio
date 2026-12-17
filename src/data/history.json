@@ -6,14 +6,11 @@
     "endDate": "Present",
     "experiences": [
       "BAML",
-      "LoRA",
       "LLM/SLM",
-      "GEPA",
       "Prompt/Context Engineering",
       "MCP",
       "MongoDB",
-      "TypeScript",
-      "Fine Tuning"
+      "TypeScript"
     ],
     "imageSrc": "singlecase"
   },
