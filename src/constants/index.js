@@ -87,8 +87,8 @@ export const history = [
     {
         "role": "Development Team Intern",
         "organisation": "Truwin Co Ltd",
-        "startDate": "Aug 2022",
-        "endDate": "May 2022",
+        "startDate": "May 2022",
+        "endDate": "Aug 2022",
         "experiences": [
             "Research", "Vehicle Motor", "Vehicle Battery"
         ],

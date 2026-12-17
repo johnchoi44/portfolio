@@ -13,7 +13,7 @@ INSERT INTO experience (role, organisation, start_date, end_date, experiences, i
 ('Undergraduate Research Assistant', 'Penn State Listening Lab', 'Jan 2024', 'Aug 2024', ARRAY['Data Collection','Machine Learning'], 'pennstate', 3),
 ('Technology Tutor', 'Penn State IT Learning & Development', 'Aug 2023', 'May 2025', ARRAY['Technical Support','Interpersonal Skills'], 'pennstate', 4),
 ('Data Science Intern', 'Advanced Nano Products Co., Ltd (ANP)', 'May 2023', 'Aug 2023', ARRAY['Data Management','ESG'], 'anp', 5),
-('Development Team Intern', 'Truwin Co Ltd', 'Aug 2022', 'May 2022', ARRAY['Research','Vehicle Motor','Vehicle Battery'], 'truwin', 6),
+('Development Team Intern', 'Truwin Co Ltd', 'May 2022', 'Aug 2022', ARRAY['Research','Vehicle Motor','Vehicle Battery'], 'truwin', 6),
 ('AI Engineering Intern', 'Cybermed Inc.', 'Feb 2022', 'May 2022', ARRAY['Chatbot Development','Sales Automation'], 'cybermed', 7),
 ('Military Police Sergeant and Squad Leader', 'Republic of Korea Air Force - 17th Fighter Wing', 'May 2020', 'Feb 2022', ARRAY['Leadership','Team Management','Interpersonal Skills'], 'rokaf', 8),
 ('Intelligent Infra, Technology Research Center Intern', 'Korea Institute of Science and Technology Information (KISTI)', 'Sep 2019', 'Dec 2019', ARRAY['PyTorch','Caffe','Lightweight Deep Learning Model'], 'kisti', 9);
