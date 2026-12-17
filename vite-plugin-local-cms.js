@@ -47,8 +47,8 @@ const sendJson = (res, status, payload) => {
  * redeploy), instead of downloading files by hand.
  *
  * Because it lives in `configureServer`, it exists ONLY under `npm run dev` —
- * it is never part of the production bundle. The admin password is checked
- * here, server-side, so it is never trusted from the client alone.
+ * it is never part of the production bundle. Each request carries the admin's
+ * Supabase access token, which is checked here against the database.
  */
 export default function localCms() {
   return {
@@ -56,26 +56,29 @@ export default function localCms() {
     apply: 'serve',
     configureServer(server) {
       const root = server.config.root
-      const password = server.config.env.VITE_ADMIN_PASSWORD
+      const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: anonKey } = server.config.env
 
-      const authorize = (req, res, body) => {
-        if (!password) {
-          sendJson(res, 500, { error: 'VITE_ADMIN_PASSWORD is not set in .env' })
-          return false
-        }
-        if (body?.password !== password) {
-          sendJson(res, 401, { error: 'Incorrect admin password' })
-          return false
-        }
-        return true
+      const authorize = async (req, res) => {
+        const check = await fetch(`${url}/rest/v1/rpc/is_admin`, {
+          method: 'POST',
+          headers: {
+            apikey: anonKey,
+            Authorization: req.headers.authorization || '',
+            'Content-Type': 'application/json',
+          },
+          body: '{}',
+        })
+        if (check.ok && (await check.json()) === true) return true
+        sendJson(res, 401, { error: 'Not logged in as admin' })
+        return false
       }
 
-      // POST /__cms/save  { password, files: { "blogs.json": <json>, ... } }
+      // POST /__cms/save  { files: { "blogs.json": <json>, ... } }
       server.middlewares.use('/__cms/save', async (req, res, next) => {
         if (req.method !== 'POST') return next()
         try {
+          if (!(await authorize(req, res))) return
           const body = await readBody(req)
-          if (!authorize(req, res, body)) return
 
           const files = body.files || {}
           const written = []
@@ -97,13 +100,12 @@ export default function localCms() {
         }
       })
 
-      // POST /__cms/deploy  { password }
+      // POST /__cms/deploy
       // Commits src/data changes and runs `npm run deploy`.
       server.middlewares.use('/__cms/deploy', async (req, res, next) => {
         if (req.method !== 'POST') return next()
         try {
-          const body = await readBody(req)
-          if (!authorize(req, res, body)) return
+          if (!(await authorize(req, res))) return
 
           const steps = []
           const run = async (cmd) => {

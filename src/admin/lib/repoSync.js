@@ -1,3 +1,4 @@
+import { supabase } from './supabaseClient'
 import {
   getHistoryData,
   getProjectsData,
@@ -10,12 +11,14 @@ import {
 // which is why repo publishing is available only under `npm run dev`.
 export const isRepoSyncAvailable = import.meta.env.DEV
 
-const password = () => import.meta.env.VITE_ADMIN_PASSWORD
-
 const post = async (url, payload) => {
+  const { data: { session } } = await supabase.auth.getSession()
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session?.access_token ?? ''}`,
+    },
     body: JSON.stringify(payload),
   })
   const data = await res.json().catch(() => ({}))
@@ -43,8 +46,8 @@ export const collectAllData = async () => {
 // Write all data files into the repo's src/data/ on disk.
 export const saveToRepo = async () => {
   const files = await collectAllData()
-  return post('/__cms/save', { password: password(), files })
+  return post('/__cms/save', { files })
 }
 
 // Commit src/data and run `npm run deploy`.
-export const deployRepo = async () => post('/__cms/deploy', { password: password() })
+export const deployRepo = async () => post('/__cms/deploy', {})

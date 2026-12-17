@@ -1,7 +1,7 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
-import { FiUser, FiFileText, FiBriefcase, FiFolder, FiEdit, FiDownload, FiLogOut, FiSun } from 'react-icons/fi'
-import { logout } from './AuthGate'
+import { FiUser, FiFileText, FiBriefcase, FiFolder, FiEdit, FiDownload, FiLogOut, FiSun, FiCalendar } from 'react-icons/fi'
+import { logout } from '../lib/auth'
 import styles from './Sidebar.module.css'
 
 const links = [
@@ -11,15 +11,11 @@ const links = [
   { to: '/admin/projects', label: 'Projects', icon: FiFolder },
   { to: '/admin/solar-system', label: 'Solar System', icon: FiSun },
   { to: '/blogs-admin', label: 'Blogs', icon: FiEdit },
+  { to: '/admin/days', label: 'Day Counter', icon: FiCalendar },
   { to: '/admin/export', label: 'Export', icon: FiDownload },
 ]
 
 const Sidebar = () => {
-  const handleLogout = () => {
-    logout()
-    window.location.reload()
-  }
-
   return (
     <aside className={styles.sidebar}>
       <h2 className={styles.title}>Admin Panel</h2>
@@ -35,7 +31,7 @@ const Sidebar = () => {
           </NavLink>
         ))}
       </nav>
-      <button className={styles.logout} onClick={handleLogout}>
+      <button className={styles.logout} onClick={logout}>
         <FiLogOut size={18} />
         <span>Logout</span>
       </button>
